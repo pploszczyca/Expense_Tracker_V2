@@ -4,6 +4,9 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import com.github.pploszczyca.expensetrackerv2.common_ui.testing.TestTags
 
 @Composable
 fun Dialog(
@@ -41,12 +44,18 @@ fun Dialog(
             title = { Text(title) },
             text = text,
             confirmButton = {
-                TextButton(onClick = onConfirm) {
+                TextButton(
+                    onClick = onConfirm,
+                    modifier = Modifier.testTag(TestTags.DIALOG_CONFIRM_BUTTON),
+                ) {
                     Text(text = confirmButtonText)
                 }
             },
             dismissButton = {
-                TextButton(onClick = onDismiss) {
+                TextButton(
+                    onClick = onDismiss,
+                    modifier = Modifier.testTag(TestTags.DIALOG_DISMISS_BUTTON),
+                ) {
                     Text(text = dismissButtonText)
                 }
             }

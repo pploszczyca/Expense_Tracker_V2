@@ -9,6 +9,11 @@ import com.github.pploszczyca.expensetrackerv2.database.repositories.ExpenseData
 import com.github.pploszczyca.expensetrackerv2.usecases.repositories.CategoryRepository
 import com.github.pploszczyca.expensetrackerv2.usecases.repositories.ExpenseRepository
 
+interface DatabaseHandle : AutoCloseable {
+    val categoryRepository: CategoryRepository
+    val expenseRepository: ExpenseRepository
+}
+
 object DatabaseDI {
     private const val DATABASE_NAME = "expense-tracker-db"
 
@@ -39,4 +44,23 @@ object DatabaseDI {
         ExpenseDatabaseRepository(
             dao = expenseDao(appContext)
         )
+
+    fun createInMemory(appContext: Context): DatabaseHandle {
+        val database = Room.inMemoryDatabaseBuilder(
+            appContext,
+            AppDatabase::class.java,
+        )
+            .allowMainThreadQueries()
+            .build()
+        val dao = database.expenseDao()
+        return object : DatabaseHandle {
+            override val categoryRepository: CategoryRepository =
+                CategoryDatabaseRepository(expenseDao = dao)
+            override val expenseRepository: ExpenseRepository =
+                ExpenseDatabaseRepository(dao = dao)
+            override fun close() {
+                database.close()
+            }
+        }
+    }
 }

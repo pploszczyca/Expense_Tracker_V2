@@ -25,10 +25,39 @@
 
 ---
 
-## Deferred Stages (Out of Scope for Stage 1 — Start Only After Explicit Approval)
+## Stage 2: E2E Test Infrastructure & Core User Flows (Completed)
 
-### Stage 2: Form Input Ergonomics
+- [x] **2.1 In-memory Room `DatabaseHandle` factory + real SQLite DAO & `MIGRATION_1_2` integration tests** (~1.5h)
+  - Verify: `ExpenseDaoSqliteIntegrationTest` (3/3 Debug + 3/3 Release: real SQLite v1->v2 migration + `PRAGMA index_list('expense')` verification, real `getDistinctTitles`/`getDistinctPlaces` frequency/recency SQL, isolated `DatabaseDI.createInMemory` handles).
+- [x] **2.2 Shared `TestTags` contract & UI tagging across Main, Form, Categories, Statistics, and Common-UI** (~1h)
+  - Verify: compiles across all feature modules, existing unit tests green.
+- [x] **2.3 `:app` E2E test harness (Robolectric + Hilt `@TestInstallIn` + Compose UI Test + JUnit Vintage)** (~1h)
+  - Verify: `MainActivity` launches under `HiltTestApplication` with isolated in-memory Room DB (`TestRepositoriesModule`) and `TestTelemetryInitializer`.
+- [x] **2.4 Core End-to-End user flow tests (`ExpenseLifecycleE2ETest` & `CategoriesAndStatisticsE2ETest`)** (~2h)
+  - Verify: `ExpenseLifecycleE2ETest` (5/5 Debug + 5/5 Release) & `CategoriesAndStatisticsE2ETest` (1/1 Debug + 1/1 Release) covering add/edit/delete expense + wallet balance, validation error, search filtering, real SQLite autocomplete ranking, and create category -> assign to expense -> verify on Main & Statistics.
+- [x] **2.5 Bugfix surfaced by E2E: `ExpenseSummary.total` (`totalIncome - totalOutgo`)**
+  - Verify: `ExpenseSummaryTest` (9/9: added `expenseSummary.total` assertion verifying outgo subtraction).
+
+### Stage 2 Final Verification
+- **Full uncached test suite (`./gradlew test --rerun-tasks --offline`):** 30 JUnit XML suites, **149 tests passed**, 0 failed, 0 errors, 0 skipped:
+  - Unit tests: `common-kotlin` (12), `common-ui` (16 [Debug+Release]), `database` Kotest (8 [Debug+Release]), `domain` (9), `features:expense-form` (60 [Debug+Release]), `features:main` (14 [Debug+Release]), `telemetry` (4), `useCases` (8) = **131**
+  - Real SQLite integration tests (`database` Robolectric): `ExpenseDaoSqliteIntegrationTest` (6 [Debug+Release]) = **6**
+  - E2E Compose + Hilt + Room tests (`app` Robolectric): `ExpenseLifecycleE2ETest` (10 [Debug+Release]) + `CategoriesAndStatisticsE2ETest` (2 [Debug+Release]) = **12**
+- **Build (`./gradlew assembleDebug --offline`):** `app/build/outputs/apk/debug/app-debug.apk` built cleanly (zero test dependencies/classes in `src/main` or APK).
+- **Independent Verifiers:** `arch-reviewer` (`PASS`), `readability-reviewer` (`PASS`), `stage-qa-unit-tester` (`PASS`), `stage-qa-live-tester` (`PASS`).
+
+---
+
+## Deferred Stages (Out of Scope — Start Only After Explicit Approval)
+
+### Stage 3: E2E Test Refactoring — Robot Pattern
+- [ ] **3.1 Screen-specific UI Test Robots** (~1.5h)
+  - Extract dedicated Robot classes (`MainScreenRobot`, `ExpenseFormRobot`, `CategorySettingsRobot`, `StatisticsRobot`) encapsulating all Compose UI interactions (clicks, text entry, drawer navigation, waits) and screen-level assertions, keeping `TestTags` encapsulated inside the Robots.
+- [ ] **3.2 Refactor E2E suites to human-readable Robot DSL** (~1h)
+  - Rewrite `ExpenseLifecycleE2ETest` and `CategoriesAndStatisticsE2ETest` using fluent Robot calls so each test reads cleanly as a concise user journey without raw Compose `onNodeWithTag` / `performClick` boilerplate.
+
+### Stage 4: Form Input Ergonomics
 - Natural decimal price input (`.` and `,`, safe `CurrencyFormatter` handling), initial focus on Amount, `KeyboardActions` (`Next` / `Done`), double-submit guard (`isSaving`), optional collapsible Details section / optional title when category is selected.
 
-### Stage 3: Smart UX Accelerators
+### Stage 5: Smart UX Accelerators
 - Smart Auto-fill of category/place from title history, 1-tap Quick Presets, and Save & Add Another action.

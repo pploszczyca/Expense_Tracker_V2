@@ -20,8 +20,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.github.pploszczyca.expensetrackerv2.common_ui.testing.TestTags
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,7 +56,8 @@ fun SearchTopAppBar(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(end = 8.dp)
-                    .focusRequester(focusRequester),
+                    .focusRequester(focusRequester)
+                    .testTag(TestTags.MAIN_SEARCH_INPUT),
                 leadingIcon = {
                     Icon(
                         Icons.Default.Search,
@@ -62,7 +65,10 @@ fun SearchTopAppBar(
                     )
                 },
                 trailingIcon = {
-                    IconButton(onClick = { onTrailingIconClick() }) {
+                    IconButton(
+                        onClick = { onTrailingIconClick() },
+                        modifier = Modifier.testTag(TestTags.MAIN_SEARCH_CLOSE_BUTTON),
+                    ) {
                         Icon(
                             Icons.Default.Close,
                             contentDescription = null

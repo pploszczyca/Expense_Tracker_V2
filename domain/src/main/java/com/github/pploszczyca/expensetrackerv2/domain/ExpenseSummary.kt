@@ -7,7 +7,7 @@ data class ExpenseSummary(
 
     val totalOutgo: Price get() = yearlyExpenses.sumOf { it.totalOutgo }
 
-    val total: Price get() = totalIncome + totalOutgo
+    val total: Price get() = totalIncome - totalOutgo
 
 
     data class YearlyExpense(

@@ -14,10 +14,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.github.pploszczyca.expensetrackerv2.common_ui.testing.TestTags
 import com.github.pploszczyca.expensetrackerv2.domain.Price
 import com.github.pploszczyca.expensetrackerv2.features.main.features.list.ExpenseListViewModel
 import com.github.pploszczyca.expensetrackerv2.features.main.features.list.ExpensesList
@@ -84,7 +86,9 @@ private fun MainExpensesInformation(moneyInWalletAmount: Price) {
                 text = moneyInWalletAmount.toString(),
                 style = MaterialTheme.typography.displayMedium,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 4.dp),
+                modifier = Modifier
+                    .padding(top = 4.dp)
+                    .testTag(TestTags.MAIN_WALLET_AMOUNT),
             )
         }
     }

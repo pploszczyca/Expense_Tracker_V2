@@ -26,10 +26,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.github.pploszczyca.expensetrackerv2.common_ui.testing.TestTags
 import com.github.pploszczyca.expensetrackerv2.common_ui.theme.ExpenseColor
 import com.github.pploszczyca.expensetrackerv2.common_ui.theme.ExpenseTrackerV2Theme
 import com.github.pploszczyca.expensetrackerv2.common_ui.theme.IncomeColor
@@ -52,6 +54,7 @@ fun ExpenseCard(
             .padding(horizontal = 8.dp, vertical = 4.dp)
             .animateContentSize()
             .clickable { onEditExpenseButtonClicked(expense) }
+            .testTag(TestTags.expenseCard(expense.title))
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(

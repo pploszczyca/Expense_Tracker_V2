@@ -40,6 +40,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -52,6 +53,7 @@ import com.github.pploszczyca.expensetrackerv2.common_ui.calendar_field.Calendar
 import com.github.pploszczyca.expensetrackerv2.common_ui.expense_form_text_field.ExpenseFormTextField
 import com.github.pploszczyca.expensetrackerv2.common_ui.switcher.SwitchValue
 import com.github.pploszczyca.expensetrackerv2.common_ui.switcher.Switcher
+import com.github.pploszczyca.expensetrackerv2.common_ui.testing.TestTags
 import com.github.pploszczyca.expensetrackerv2.common_ui.theme.ExpenseColor
 import com.github.pploszczyca.expensetrackerv2.common_ui.theme.IncomeColor
 import com.github.pploszczyca.expensetrackerv2.domain.Expense
@@ -112,6 +114,8 @@ internal fun ExpenseForm(
                         onText = "Income (+)",
                         offText = "Outgo (-)",
                         title = null,
+                        offTestTag = TestTags.FORM_TYPE_OUTGO,
+                        onTestTag = TestTags.FORM_TYPE_INCOME,
                         onValueChange = {
                             when (it) {
                                 SwitchValue.On -> onIncomeValueChanged()
@@ -122,6 +126,7 @@ internal fun ExpenseForm(
 
                     ExpenseFormTextField(
                         value = viewState.price,
+                        modifier = Modifier.testTag(TestTags.FORM_PRICE_INPUT),
                         onValueChange = onPriceChanged,
                         icon = Icons.Default.AttachMoney,
                         label = stringResource(id = R.string.expense_form_price),
@@ -163,6 +168,7 @@ internal fun ExpenseForm(
                             showKeyboardOnFocus = true,
                         ),
                         focusOnLoad = viewState.shouldOpenKeyboard,
+                        textFieldModifier = Modifier.testTag(TestTags.FORM_TITLE_INPUT),
                     )
 
                     if (viewState.categories.isNotEmpty()) {
@@ -184,6 +190,7 @@ internal fun ExpenseForm(
                                 FilterChip(
                                     selected = category.isSelected,
                                     onClick = { onCategoryChanged(category.id) },
+                                    modifier = Modifier.testTag(TestTags.formCategoryChip(category.name)),
                                     label = { Text(text = category.name) },
                                     leadingIcon = if (category.isSelected) {
                                         {
@@ -225,11 +232,13 @@ internal fun ExpenseForm(
                             FilterChip(
                                 selected = viewState.date == todayDate,
                                 onClick = { onDateChanged(todayDate) },
+                                modifier = Modifier.testTag(TestTags.FORM_DATE_TODAY),
                                 label = { Text(stringResource(id = R.string.date_today)) }
                             )
                             FilterChip(
                                 selected = viewState.date == yesterdayDate,
                                 onClick = { onDateChanged(yesterdayDate) },
+                                modifier = Modifier.testTag(TestTags.FORM_DATE_YESTERDAY),
                                 label = { Text(stringResource(id = R.string.date_yesterday)) }
                             )
                         }
@@ -254,11 +263,13 @@ internal fun ExpenseForm(
                             imeAction = ImeAction.Next,
                             capitalization = KeyboardCapitalization.Words,
                             autoCorrectEnabled = true,
-                        )
+                        ),
+                        textFieldModifier = Modifier.testTag(TestTags.FORM_PLACE_INPUT),
                     )
 
                     ExpenseFormTextField(
                         value = viewState.description.orEmpty(),
+                        modifier = Modifier.testTag(TestTags.FORM_DESCRIPTION_INPUT),
                         onValueChange = onDescriptionChanged,
                         icon = Icons.AutoMirrored.Default.Message,
                         label = stringResource(id = R.string.expense_form_description),
@@ -287,6 +298,7 @@ internal fun ExpenseForm(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 12.dp)
                     .height(54.dp)
+                    .testTag(TestTags.FORM_SUBMIT_BUTTON)
             ) {
                 Icon(
                     imageVector = Icons.Default.Check,

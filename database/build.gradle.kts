@@ -29,6 +29,12 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+        }
+    }
 }
 
 dependencies {
@@ -42,4 +48,8 @@ dependencies {
     implementation(libs.room.ktx)
 
     testImplementation(project(":common:common-test"))
+    testImplementation(libs.junit4)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.android.test.junit)
+    testRuntimeOnly(libs.junit.vintage.engine)
 }

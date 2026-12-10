@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.github.pploszczyca.expensetrackerv2.common_ui.theme.ExpenseColor
@@ -25,6 +26,8 @@ fun Switcher(
     onText: String,
     offText: String,
     title: String? = null,
+    offTestTag: String? = null,
+    onTestTag: String? = null,
     onValueChange: (SwitchValue) -> Unit,
 ) {
     Column(
@@ -46,6 +49,7 @@ fun Switcher(
             SegmentedButton(
                 selected = value == SwitchValue.Off,
                 onClick = { onValueChange(SwitchValue.Off) },
+                modifier = offTestTag?.let { Modifier.testTag(it) } ?: Modifier,
                 shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
                 colors = SegmentedButtonDefaults.colors(
                     activeContainerColor = ExpenseColor.copy(alpha = 0.18f),
@@ -58,6 +62,7 @@ fun Switcher(
             SegmentedButton(
                 selected = value == SwitchValue.On,
                 onClick = { onValueChange(SwitchValue.On) },
+                modifier = onTestTag?.let { Modifier.testTag(it) } ?: Modifier,
                 shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
                 colors = SegmentedButtonDefaults.colors(
                     activeContainerColor = IncomeColor.copy(alpha = 0.18f),

@@ -13,10 +13,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import com.github.pploszczyca.expensetrackerv2.common_ui.bar.TopAppBarAction
 import com.github.pploszczyca.expensetrackerv2.common_ui.bar.TopAppBarWithBack
 import com.github.pploszczyca.expensetrackerv2.common_ui.progress_indicator.ProgressIndicator
+import com.github.pploszczyca.expensetrackerv2.common_ui.testing.TestTags
 import com.github.pploszczyca.expensetrackerv2.expense_form.view_model.ExpenseFormViewModel
 import com.github.pploszczyca.expensetrackerv2.features.expense_form.R
 import kotlinx.coroutines.flow.SharedFlow
@@ -47,6 +49,7 @@ fun ExpenseFormEntry(
                             iconImage = Icons.Default.Delete,
                             contentDescription = "Delete Expense",
                             onActionClicked = viewModel::onDeleteButtonClicked,
+                            modifier = Modifier.testTag(TestTags.FORM_DELETE_BUTTON),
                         )
                     }
                 }

@@ -17,11 +17,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
 import com.github.pploszczyca.expensetrackerv2.common_ui.expense_form_text_field.ExpenseFormTextField
+import com.github.pploszczyca.expensetrackerv2.common_ui.testing.TestTags
 
 internal const val DEFAULT_MAX_SUGGESTIONS = 6
 
@@ -50,6 +52,7 @@ fun AutoCompleteOutlinedTextField(
     focusOnLoad: Boolean = false,
     isError: Boolean = false,
     supportingText: String? = null,
+    textFieldModifier: Modifier = Modifier,
 ) {
     var shouldShowDropdown by remember { mutableStateOf(false) }
     val suggestions = remember(value, shouldShowDropdown, suggestionsInput) {
@@ -69,7 +72,7 @@ fun AutoCompleteOutlinedTextField(
             focusOnLoad = focusOnLoad,
             isError = isError,
             supportingText = supportingText,
-            modifier = Modifier
+            modifier = textFieldModifier
                 .onFocusChanged {
                     shouldShowDropdown = it.isFocused
                 }
@@ -89,7 +92,8 @@ fun AutoCompleteOutlinedTextField(
                         onValueChange(suggestedText)
                         shouldShowDropdown = false
                     },
-                    text = { Text(text = suggestedText) }
+                    text = { Text(text = suggestedText) },
+                    modifier = Modifier.testTag(TestTags.autoCompleteSuggestion(suggestedText)),
                 )
             }
         }

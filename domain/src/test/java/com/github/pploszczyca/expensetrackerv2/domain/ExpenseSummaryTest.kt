@@ -150,8 +150,16 @@ class ExpenseSummaryTest : BehaviorSpec({
             When("Calculate total outgo") {
                 val totalOutgo = expenseSummary.totalOutgo
 
-                Then("Should equal to sum of all income expenses") {
+                Then("Should equal to sum of all outgo expenses") {
                     totalOutgo shouldBe Price.of(205.00)
+                }
+            }
+
+            When("Calculate total") {
+                val total = expenseSummary.total
+
+                Then("Should equal to total income minus total outgo") {
+                    total shouldBe Price.of(-5.00)
                 }
             }
         }

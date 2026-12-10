@@ -26,11 +26,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.github.pploszczyca.expensetrackerv2.common_ui.bar.TopAppBarWithBack
 import com.github.pploszczyca.expensetrackerv2.common_ui.calendar_field.CalendarDialogField
+import com.github.pploszczyca.expensetrackerv2.common_ui.testing.TestTags
 import com.github.pploszczyca.expensetrackerv2.common_ui.theme.ExpenseColor
 import com.github.pploszczyca.expensetrackerv2.common_ui.theme.IncomeColor
 import com.github.pploszczyca.expensetrackerv2.domain.Expense
@@ -150,7 +152,8 @@ fun ExpensesStatistics(
                 StatisticsCard(
                     title = stringResource(id = R.string.total),
                     number = filteredExpenses.total.toString(),
-                    color = Color.Unspecified
+                    color = Color.Unspecified,
+                    modifier = Modifier.testTag(TestTags.STATS_TOTAL_CARD),
                 )
 
                 Row(modifier = Modifier.fillMaxWidth()) {
@@ -158,14 +161,18 @@ fun ExpensesStatistics(
                         title = stringResource(id = R.string.total_expenses),
                         number = totalOutgoPrice.toString(),
                         color = ExpenseColor,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag(TestTags.STATS_OUTGO_CARD),
                     )
 
                     StatisticsCard(
                         title = stringResource(id = R.string.total_incomes),
                         number = filteredExpenses.totalIncome.toString(),
                         color = IncomeColor,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag(TestTags.STATS_INCOME_CARD),
                     )
                 }
 

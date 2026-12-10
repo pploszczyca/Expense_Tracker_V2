@@ -14,9 +14,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.github.pploszczyca.expensetrackerv2.common_ui.bar.TopAppBarWithBack
+import com.github.pploszczyca.expensetrackerv2.common_ui.testing.TestTags
 import com.github.pploszczyca.expensetrackerv2.domain.Category
 
 @Composable
@@ -37,7 +39,10 @@ fun CategorySettings(viewModel: CategorySettingsViewModel) {
         },
 
         floatingActionButton = {
-            FloatingActionButton(onClick = { viewModel.onEvent(CategorySettingsEvent.OpenFormDialog()) }) {
+            FloatingActionButton(
+                onClick = { viewModel.onEvent(CategorySettingsEvent.OpenFormDialog()) },
+                modifier = Modifier.testTag(TestTags.CATEGORY_ADD_FAB),
+            ) {
                 Icon(Icons.Filled.Add, contentDescription = stringResource(id = R.string.add_icon))
             }
         },

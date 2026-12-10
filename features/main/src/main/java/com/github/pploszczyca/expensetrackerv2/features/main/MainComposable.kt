@@ -16,9 +16,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.github.pploszczyca.expensetrackerv2.common_ui.bar.SearchTopAppBar
+import com.github.pploszczyca.expensetrackerv2.common_ui.testing.TestTags
 import com.github.pploszczyca.expensetrackerv2.features.main.features.bottom_bar.BottomBarContent
 import com.github.pploszczyca.expensetrackerv2.features.main.features.drawer.DrawerContent
 import kotlinx.coroutines.flow.Flow
@@ -64,6 +67,7 @@ fun MainComposable(
                     floatingActionButton = {
                         FloatingActionButton(
                             onClick = { viewModel.onEvent(MainEvent.OnAddNewExpenseButtonClicked) },
+                            modifier = Modifier.testTag(TestTags.MAIN_ADD_EXPENSE_FAB),
                             elevation = FloatingActionButtonDefaults.bottomAppBarFabElevation(),
                         ) {
                             Icon(

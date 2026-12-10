@@ -16,4 +16,8 @@ interface ExpenseRepository {
     suspend fun update(expense: Expense)
 
     suspend fun delete(expense: Expense)
+
+    suspend fun getDistinctTitles(): List<String>
+
+    suspend fun getDistinctPlaces(): List<String>
 }

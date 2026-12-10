@@ -33,4 +33,8 @@ internal class ExpenseDatabaseRepository(
     override suspend fun delete(expense: Expense) {
         dao.deleteExpense(expense.let(expenseMapper::toDatabaseModel))
     }
+
+    override suspend fun getDistinctTitles(): List<String> = dao.getDistinctTitles()
+
+    override suspend fun getDistinctPlaces(): List<String> = dao.getDistinctPlaces()
 }

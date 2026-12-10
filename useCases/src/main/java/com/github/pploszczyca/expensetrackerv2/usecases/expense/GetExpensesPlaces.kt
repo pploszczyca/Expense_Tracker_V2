@@ -10,9 +10,6 @@ class GetExpensesPlaces(
     context(_: SpanContext)
     suspend operator fun invoke(): List<String> =
         inSpanSuspend("GetExpensesPlaces") {
-            repository
-                .getAll()
-                .mapNotNull { it.place }
-                .distinct()
+            repository.getDistinctPlaces()
         }
 }

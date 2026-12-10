@@ -42,4 +42,6 @@ dependencies {
     implementation(libs.material3)
     implementation(libs.compose.ui.tooling.preview)
     implementation(libs.material.icons.extended)
+
+    testImplementation(project(":common:common-test"))
 }

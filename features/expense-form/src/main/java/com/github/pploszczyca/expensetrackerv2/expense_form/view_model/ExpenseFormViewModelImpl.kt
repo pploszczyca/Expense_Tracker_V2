@@ -23,13 +23,14 @@ import com.github.pploszczyca.expensetrackerv2.usecases.expense.GetExpensesTitle
 import com.github.pploszczyca.expensetrackerv2.usecases.expense.InsertExpense
 import com.github.pploszczyca.expensetrackerv2.usecases.expense.UpdateExpense
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import timber.log.Timber
 import javax.inject.Inject
 
@@ -49,16 +50,31 @@ class ExpenseFormViewModelImpl @Inject constructor(
     private val spanContextFactory: SpanFactory,
 ) : ExpenseFormViewModel() {
 
-    private lateinit var _categories: List<Category>
+    private val expenseId: Id? = savedStateHandle.get<String>("EXPENSE_ID")?.let(Id::from)
 
-    private val _viewState: MutableStateFlow<ViewState> = MutableStateFlow(ViewState())
+    @Volatile
+    private var _categories: List<Category> = emptyList()
+
+    private val _viewState: MutableStateFlow<ViewState> = MutableStateFlow(
+        if (expenseId == null) {
+            ViewState(
+                isLoading = false,
+                submitButtonText = R.string.add,
+                shouldOpenKeyboard = true,
+            )
+        } else {
+            ViewState(
+                isLoading = true,
+                submitButtonText = R.string.update,
+            )
+        }
+    )
     override val viewState: StateFlow<ViewState> = _viewState
 
     private val _routeActions: MutableSharedFlow<RouteAction> = MutableSharedFlow()
     override val routeActions: SharedFlow<RouteAction> = _routeActions
 
     private val _expense: MutableStateFlow<Expense?> = MutableStateFlow(null)
-    private val expenseId: Id? = savedStateHandle.get<String>("EXPENSE_ID")?.let(Id::from)
 
     init {
         viewModelScope.launch(dispatcherProvider.default) {
@@ -75,22 +91,34 @@ class ExpenseFormViewModelImpl @Inject constructor(
         }
     }
 
-    context(_: SpanContext)
+    context(spanContext: SpanContext)
     private suspend fun createViewState(
         getExpense: GetExpense,
         getCategories: GetCategories,
         getExpensesTitles: GetExpensesTitles,
         getExpensesPlaces: GetExpensesPlaces
     ) {
-        val expense: Expense? = expenseId?.let { getExpense(it) }
-        val categories: List<Category> = getCategories()
-        val previousTitles = getExpensesTitles()
-        val previousPlaceNames = getExpensesPlaces()
+        val initialData = coroutineScope {
+            val expenseDeferred = expenseId?.let { id -> async { context(spanContext) { getExpense(id) } } }
+            val categoriesDeferred = async { context(spanContext) { getCategories() } }
+            val titlesDeferred = async { context(spanContext) { getExpensesTitles() } }
+            val placesDeferred = async { context(spanContext) { getExpensesPlaces() } }
+
+            InitialFormData(
+                expense = expenseDeferred?.await(),
+                categories = categoriesDeferred.await(),
+                previousTitles = titlesDeferred.await(),
+                previousPlaceNames = placesDeferred.await(),
+            )
+        }
+
+        val expense = initialData.expense
+        val categories = initialData.categories
+        val previousTitles = initialData.previousTitles
+        val previousPlaceNames = initialData.previousPlaceNames
 
         _categories = categories
         _expense.value = expense
-
-        val chosenCategoryId: Id? = expense?.category?.id
 
         val submitButtonTextId = when (expense == null) {
             true -> R.string.add
@@ -102,32 +130,42 @@ class ExpenseFormViewModelImpl @Inject constructor(
                 when (expense) {
                     null -> copy(
                         isLoading = false,
-                        categories = mapToViewStateCategories(categories, null),
+                        categories = mapToViewStateCategories(categories, chosenCategoryId),
                         submitButtonText = submitButtonTextId,
                         previousTitles = previousTitles,
                         previousPlaceNames = previousPlaceNames,
                         shouldOpenKeyboard = true,
                     )
 
-                    else -> copy(
-                        isLoading = false,
-                        title = expense.title,
-                        price = expense.price,
-                        chosenCategoryId = chosenCategoryId,
-                        date = expense.date,
-                        placeName = expense.place,
-                        description = expense.description,
-                        categories = mapToViewStateCategories(categories, chosenCategoryId),
-                        submitButtonText = submitButtonTextId,
-                        type = expense.type,
-                        shouldShowDeleteButton = true,
-                        previousTitles = previousTitles,
-                        previousPlaceNames = previousPlaceNames,
-                    )
+                    else -> {
+                        val chosenCategoryId: Id? = expense.category?.id
+                        copy(
+                            isLoading = false,
+                            title = expense.title,
+                            price = expense.price,
+                            chosenCategoryId = chosenCategoryId,
+                            date = expense.date,
+                            placeName = expense.place,
+                            description = expense.description,
+                            categories = mapToViewStateCategories(categories, chosenCategoryId),
+                            submitButtonText = submitButtonTextId,
+                            type = expense.type,
+                            shouldShowDeleteButton = true,
+                            previousTitles = previousTitles,
+                            previousPlaceNames = previousPlaceNames,
+                        )
+                    }
                 }
             }
         }
     }
+
+    private data class InitialFormData(
+        val expense: Expense?,
+        val categories: List<Category>,
+        val previousTitles: List<String>,
+        val previousPlaceNames: List<String>,
+    )
 
     private fun mapToViewStateCategories(
         categories: List<Category>,
@@ -217,9 +255,7 @@ class ExpenseFormViewModelImpl @Inject constructor(
                 false -> performUpdatingExpense(expenseId)
             }
 
-            withContext(dispatcherProvider.main) {
-                navigationRouter.goBack()
-            }
+            navigationRouter.goBack()
         }
     }
 

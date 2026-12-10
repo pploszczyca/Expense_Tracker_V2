@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -42,7 +43,9 @@ fun MainContent(
                 )
             }
             val expensesListViewModel: ExpenseListViewModel = hiltViewModel()
-            expensesListViewModel.onEvent(ExpensesListEvent.OnInit(mainViewStateFlow))
+            LaunchedEffect(mainViewStateFlow) {
+                expensesListViewModel.onEvent(ExpensesListEvent.OnInit(mainViewStateFlow))
+            }
 
             val expensesListViewState by expensesListViewModel.viewState.collectAsState()
 

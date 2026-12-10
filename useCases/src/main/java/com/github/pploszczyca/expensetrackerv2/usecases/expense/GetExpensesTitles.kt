@@ -10,9 +10,6 @@ class GetExpensesTitles(
     context(_: SpanContext)
     suspend operator fun invoke(): List<String> =
         inSpanSuspend("GetExpensesTitles") {
-            repository
-                .getAll()
-                .map { it.title }
-                .distinct()
+            repository.getDistinctTitles()
         }
 }

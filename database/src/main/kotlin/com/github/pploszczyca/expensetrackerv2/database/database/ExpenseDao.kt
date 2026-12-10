@@ -35,6 +35,26 @@ internal abstract class ExpenseDao {
     @Query("SELECT * FROM ExpenseWithCategory WHERE id = :expenseID")
     abstract suspend fun getExpenseWithCategory(expenseID: String): ExpenseWithCategory
 
+    @Query(
+        """
+        SELECT title FROM expense
+        WHERE TRIM(title) != ''
+        GROUP BY title
+        ORDER BY COUNT(*) DESC, MAX(date) DESC
+        """
+    )
+    abstract suspend fun getDistinctTitles(): List<String>
+
+    @Query(
+        """
+        SELECT place FROM expense
+        WHERE place IS NOT NULL AND TRIM(place) != ''
+        GROUP BY place
+        ORDER BY COUNT(*) DESC, MAX(date) DESC
+        """
+    )
+    abstract suspend fun getDistinctPlaces(): List<String>
+
     // INSERTS
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     abstract suspend fun insertAllExpenses(vararg expenses: ExpenseEntity)

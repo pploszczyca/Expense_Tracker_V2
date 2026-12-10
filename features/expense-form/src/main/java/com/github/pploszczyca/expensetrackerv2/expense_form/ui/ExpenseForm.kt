@@ -35,6 +35,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -79,8 +80,8 @@ internal fun ExpenseForm(
     val isTitleInvalid = hasAttemptedSubmit && viewState.title.isBlank()
     val isPriceInvalid = hasAttemptedSubmit && viewState.price == Price.ZERO
 
-    val todayDate = ExpenseDate.now()
-    val yesterdayDate = ExpenseDate.of(LocalDate.now().minusDays(1))
+    val todayDate = remember { ExpenseDate.now() }
+    val yesterdayDate = remember { ExpenseDate.of(LocalDate.now().minusDays(1)) }
     val amountColor = if (viewState.type == Expense.Type.Outgo) ExpenseColor else IncomeColor
 
     Column(

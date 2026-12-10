@@ -12,18 +12,20 @@ import com.github.pploszczyca.expensetrackerv2.usecases.repositories.ExpenseRepo
 object DatabaseDI {
     private const val DATABASE_NAME = "expense-tracker-db"
 
-    private lateinit var appDatabaseField: AppDatabase
+    @Volatile
+    private var appDatabaseField: AppDatabase? = null
 
-    private fun appDatabase(appContext: Context): AppDatabase {
-        if (::appDatabaseField.isInitialized.not()) {
-            appDatabaseField = Room.databaseBuilder(
+    private fun appDatabase(appContext: Context): AppDatabase =
+        appDatabaseField ?: synchronized(this) {
+            appDatabaseField ?: Room.databaseBuilder(
                 appContext,
-                AppDatabase::class.java, DATABASE_NAME
-            ).build()
+                AppDatabase::class.java,
+                DATABASE_NAME,
+            )
+                .addMigrations(AppDatabase.MIGRATION_1_2)
+                .build()
+                .also { appDatabaseField = it }
         }
-
-        return appDatabaseField
-    }
 
     private fun expenseDao(appContext: Context): ExpenseDao =
         appDatabase(appContext = appContext).expenseDao()

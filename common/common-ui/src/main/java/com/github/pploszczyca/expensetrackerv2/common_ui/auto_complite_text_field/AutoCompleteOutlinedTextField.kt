@@ -21,8 +21,23 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
-import com.github.pploszczyca.expensetrackerv2.common_kotlin.extensions.filterIf
 import com.github.pploszczyca.expensetrackerv2.common_ui.expense_form_text_field.ExpenseFormTextField
+
+internal const val DEFAULT_MAX_SUGGESTIONS = 6
+
+internal fun filterAutoCompleteSuggestions(
+    suggestionsInput: List<String>,
+    query: String,
+    isDropdownVisible: Boolean,
+    maxSuggestions: Int = DEFAULT_MAX_SUGGESTIONS,
+): List<String> {
+    if (!isDropdownVisible || query.isBlank() || maxSuggestions <= 0) return emptyList()
+    return suggestionsInput
+        .asSequence()
+        .filter { it.contains(query, ignoreCase = true) && !it.equals(query, ignoreCase = true) }
+        .take(maxSuggestions)
+        .toList()
+}
 
 @Composable
 fun AutoCompleteOutlinedTextField(
@@ -37,14 +52,17 @@ fun AutoCompleteOutlinedTextField(
     supportingText: String? = null,
 ) {
     var shouldShowDropdown by remember { mutableStateOf(false) }
-    val suggestions = suggestionsInput.filterIf(shouldShowDropdown && value.isNotEmpty()) {
-        it.contains(value, ignoreCase = true) && !it.equals(value, ignoreCase = true)
+    val suggestions = remember(value, shouldShowDropdown, suggestionsInput) {
+        filterAutoCompleteSuggestions(suggestionsInput, value, shouldShowDropdown)
     }
 
     Column(modifier = Modifier.fillMaxWidth()) {
         ExpenseFormTextField(
             value = value,
-            onValueChange = onValueChange,
+            onValueChange = {
+                shouldShowDropdown = true
+                onValueChange(it)
+            },
             icon = icon,
             label = label,
             keyboardOptions = keyboardOptions,
@@ -59,7 +77,7 @@ fun AutoCompleteOutlinedTextField(
 
         DropdownMenu(
             expanded = (shouldShowDropdown && value.isNotEmpty() && suggestions.isNotEmpty()),
-            onDismissRequest = { },
+            onDismissRequest = { shouldShowDropdown = false },
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(max = 200.dp),

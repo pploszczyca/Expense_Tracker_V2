@@ -33,6 +33,7 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import kotlinx.coroutines.CompletableDeferred
 import java.util.UUID
 
 class ExpenseFormViewModelImplTest : CustomBehaviorSpec({
@@ -82,8 +83,8 @@ private fun BehaviorSpec.expenseFormViewModelImplTest() {
         )
 
     Given("Expense id is not provided") {
-        val titles: List<String> = dummy()
-        val places: List<String> = dummy()
+        val titles: List<String> = listOf("title1", "title2")
+        val places: List<String> = listOf("place1", "place2")
         val categoryId = Id.new()
         val categoryName = "categoryName"
         val secondCategoryId = Id.new()
@@ -369,6 +370,117 @@ private fun BehaviorSpec.expenseFormViewModelImplTest() {
                 coVerify { navigationRouter.goBack() }
             }
         }
+
+        When("Metadata is still loading") {
+            val titlesDeferred = CompletableDeferred<List<String>>()
+            val placesDeferred = CompletableDeferred<List<String>>()
+            val categoriesDeferred = CompletableDeferred<List<Category>>()
+            var titlesStarted = false
+            var placesStarted = false
+            var categoriesStarted = false
+
+            coEvery { getExpensesTitles() } coAnswers {
+                titlesStarted = true
+                titlesDeferred.await()
+            }
+            coEvery { getExpensesPlaces() } coAnswers {
+                placesStarted = true
+                placesDeferred.await()
+            }
+            coEvery { getCategories() } coAnswers {
+                categoriesStarted = true
+                categoriesDeferred.await()
+            }
+
+            val viewModel = tested(
+                savedStateHandle = savedStateHandle,
+                getExpensesTitles = getExpensesTitles,
+                getExpensesPlaces = getExpensesPlaces,
+                getCategories = getCategories,
+                currencyFormatter = currencyFormatter,
+            )
+
+            Then("Form is immediately interactive and all metadata requests start concurrently") {
+                viewModel.viewState.value.isLoading shouldBe false
+                viewModel.viewState.value.shouldOpenKeyboard shouldBe true
+                viewModel.viewState.value.submitButtonText shouldBe R.string.add
+                categoriesStarted shouldBe true
+                titlesStarted shouldBe true
+                placesStarted shouldBe true
+            }
+
+            And("User edits form before metadata completes") {
+                every { currencyFormatter.format("12.50") } returns "12.50".toBigDecimal()
+                viewModel.onTitleChanged("Coffee")
+                viewModel.onPriceChanged("12.50")
+                viewModel.onCategoryChanged(secondCategoryId)
+                categoriesDeferred.complete(categories)
+                titlesDeferred.complete(titles)
+                placesDeferred.complete(places)
+
+                Then("User edits are preserved when metadata arrives") {
+                    viewModel.viewState.value shouldBe viewState.copy(
+                        title = "Coffee",
+                        price = Price.of("12.50"),
+                        chosenCategoryId = secondCategoryId,
+                        categories = listOf(
+                            ExpenseFormViewModel.ViewState.Category(
+                                id = categoryId,
+                                name = categoryName,
+                                isSelected = false,
+                            ),
+                            ExpenseFormViewModel.ViewState.Category(
+                                id = secondCategoryId,
+                                name = secondCategoryName,
+                                isSelected = true,
+                            ),
+                        ),
+                    )
+                }
+            }
+        }
+
+        When("User submits before categories finish loading") {
+            val titlesDeferred = CompletableDeferred<List<String>>()
+            val placesDeferred = CompletableDeferred<List<String>>()
+            val categoriesDeferred = CompletableDeferred<List<Category>>()
+
+            coEvery { getExpensesTitles() } coAnswers { titlesDeferred.await() }
+            coEvery { getExpensesPlaces() } coAnswers { placesDeferred.await() }
+            coEvery { getCategories() } coAnswers { categoriesDeferred.await() }
+            every { currencyFormatter.format("10.00") } returns "10.00".toBigDecimal()
+            coEvery { insertExpense(any(), any(), any(), any(), any(), any(), any()) } returns Unit
+
+            tested(
+                savedStateHandle = savedStateHandle,
+                getExpensesTitles = getExpensesTitles,
+                getExpensesPlaces = getExpensesPlaces,
+                getCategories = getCategories,
+                insertExpense = insertExpense,
+                navigationRouter = navigationRouter,
+                currencyFormatter = currencyFormatter,
+            ).apply {
+                onTitleChanged("Tea")
+                onPriceChanged("10.00")
+                onCategoryChanged(secondCategoryId)
+                onSubmitButtonClicked()
+            }
+
+            Then("Expense is inserted safely with null category and navigates back") {
+                coVerify {
+                    insertExpense(
+                        title = "Tea",
+                        price = Price.of("10.00"),
+                        date = any(),
+                        description = null,
+                        place = null,
+                        category = null,
+                        type = Expense.Type.Outgo,
+                    )
+                }
+                coVerify { navigationRouter.goBack() }
+            }
+        }
     }
 
     Given("Expense to update") {
@@ -448,7 +560,7 @@ private fun BehaviorSpec.expenseFormViewModelImplTest() {
             ).viewState.value
 
             Then("View state will be set up for updating expense") {
-                coEvery { getExpense(expenseId) }
+                coVerify { getExpense(expenseId) }
 
                 actualViewState shouldBe viewState
             }
@@ -580,6 +692,69 @@ private fun BehaviorSpec.expenseFormViewModelImplTest() {
 
             Then("Should hide delete dialog") {
                 actual shouldBe viewState.copy(shouldShowDeleteDialog = false)
+            }
+        }
+
+        When("Expense and metadata are still loading") {
+            val expenseDeferred = CompletableDeferred<Expense>()
+            val titlesDeferred = CompletableDeferred<List<String>>()
+            val placesDeferred = CompletableDeferred<List<String>>()
+            val categoriesDeferred = CompletableDeferred<List<Category>>()
+            var expenseStarted = false
+            var titlesStarted = false
+            var placesStarted = false
+            var categoriesStarted = false
+
+            coEvery { getExpense(any()) } coAnswers {
+                expenseStarted = true
+                expenseDeferred.await()
+            }
+            coEvery { getExpensesTitles() } coAnswers {
+                titlesStarted = true
+                titlesDeferred.await()
+            }
+            coEvery { getExpensesPlaces() } coAnswers {
+                placesStarted = true
+                placesDeferred.await()
+            }
+            coEvery { getCategories() } coAnswers {
+                categoriesStarted = true
+                categoriesDeferred.await()
+            }
+
+            val viewModel = tested(
+                savedStateHandle = savedStateHandle,
+                getExpensesTitles = getExpensesTitles,
+                getExpensesPlaces = getExpensesPlaces,
+                getCategories = getCategories,
+                getExpense = getExpense,
+            )
+
+            Then("Loading stays true and all requests start concurrently") {
+                viewModel.viewState.value.isLoading shouldBe true
+                expenseStarted shouldBe true
+                categoriesStarted shouldBe true
+                titlesStarted shouldBe true
+                placesStarted shouldBe true
+            }
+
+            And("Only getExpense completes") {
+                expenseDeferred.complete(expense)
+
+                Then("Loading remains true until metadata also completes") {
+                    viewModel.viewState.value.isLoading shouldBe true
+                }
+            }
+
+            And("All requests complete") {
+                expenseDeferred.complete(expense)
+                categoriesDeferred.complete(categories)
+                titlesDeferred.complete(titles)
+                placesDeferred.complete(places)
+
+                Then("Loading becomes false and view state is populated") {
+                    viewModel.viewState.value shouldBe viewState
+                }
             }
         }
     }

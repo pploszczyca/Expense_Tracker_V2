@@ -60,4 +60,7 @@ dependencies {
     implementation(libs.hilt.navigation.compose)
 
     implementation(libs.timber)
+
+    testImplementation(project(":common:common-test"))
+    testImplementation(libs.turbine)
 }

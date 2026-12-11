@@ -63,9 +63,6 @@ dependencies {
     implementation(libs.timber)
 
     testImplementation(project(":common:common-test"))
-    testImplementation(libs.kotest.runner.junit5)
-    testImplementation(libs.kotest.assertions.core)
-    testImplementation(libs.kotest.property)
     testImplementation(libs.mockk)
     testImplementation(libs.turbine)
 }

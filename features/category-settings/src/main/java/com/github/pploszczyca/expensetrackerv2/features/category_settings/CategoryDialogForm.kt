@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import com.github.pploszczyca.expensetrackerv2.common.common_ui.R as CommonUiR
 import com.github.pploszczyca.expensetrackerv2.common_ui.dialog.Dialog
 import com.github.pploszczyca.expensetrackerv2.common_ui.expense_form_text_field.ExpenseFormTextField
 import com.github.pploszczyca.expensetrackerv2.common_ui.testing.TestTags
@@ -30,7 +31,7 @@ fun CategoryDialogForm(
             )
         },
         confirmButtonText = confirmButtonText,
-        dismissButtonText = stringResource(id = R.string.cancel),
+        dismissButtonText = stringResource(id = CommonUiR.string.cancel),
         onDismiss = onDismiss,
         onConfirm = onConfirm,
     )

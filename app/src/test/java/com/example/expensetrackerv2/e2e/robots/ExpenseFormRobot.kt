@@ -1,15 +1,19 @@
 package com.example.expensetrackerv2.e2e.robots
 
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeTestRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import com.github.pploszczyca.expensetrackerv2.common_ui.testing.TestTags
 import org.junit.Assert.assertTrue
@@ -24,6 +28,8 @@ class ExpenseFormRobot(composeRule: ComposeTestRule) : ComposeRobot(composeRule)
         const val VALIDATION_SNACKBAR_MESSAGE = "Please fill in Title and Price greater than 0"
         const val TITLE_REQUIRED_ERROR = "Title is required"
         const val PRICE_REQUIRED_ERROR = "Enter an amount greater than 0.00"
+        const val TYPE_OUTGO_LABEL = "Expense (-)"
+        const val TYPE_INCOME_LABEL = "Income (+)"
         private const val SNACKBAR_DISMISS_ADVANCE_MS = 5_000L
     }
 
@@ -35,12 +41,31 @@ class ExpenseFormRobot(composeRule: ComposeTestRule) : ComposeRobot(composeRule)
         waitForTag(TestTags.FORM_DELETE_BUTTON)
     }
 
+    fun toggleType() {
+        waitForTag(TestTags.FORM_TYPE_TOGGLE)
+        composeRule.onNodeWithTag(TestTags.FORM_TYPE_TOGGLE)
+            .performScrollTo()
+            .performClick()
+    }
+
     fun selectIncome() {
-        selectExpenseType(TestTags.FORM_TYPE_INCOME)
+        ensureTypeSelected(TYPE_INCOME_LABEL)
+        assertTypeIsIncome()
     }
 
     fun selectOutgo() {
-        selectExpenseType(TestTags.FORM_TYPE_OUTGO)
+        ensureTypeSelected(TYPE_OUTGO_LABEL)
+        assertTypeIsOutgo()
+    }
+
+    fun expandDetails() {
+        if (composeRule.onAllNodesWithTag(TestTags.FORM_PLACE_INPUT).fetchSemanticsNodes().isEmpty()) {
+            waitForTag(TestTags.FORM_DETAILS_TOGGLE)
+            composeRule.onNodeWithTag(TestTags.FORM_DETAILS_TOGGLE)
+                .performScrollTo()
+                .performClick()
+            waitForTag(TestTags.FORM_PLACE_INPUT)
+        }
     }
 
     fun enterPrice(price: String) {
@@ -60,7 +85,16 @@ class ExpenseFormRobot(composeRule: ComposeTestRule) : ComposeRobot(composeRule)
             .performTextReplacement(query)
     }
 
+    fun pressNextOnPrice() {
+        performFieldImeAction(TestTags.FORM_PRICE_INPUT)
+    }
+
+    fun pressDoneOnTitle() {
+        performFieldImeAction(TestTags.FORM_TITLE_INPUT)
+    }
+
     fun enterPlace(place: String) {
+        expandDetails()
         enterFieldText(TestTags.FORM_PLACE_INPUT, place)
     }
 
@@ -100,7 +134,18 @@ class ExpenseFormRobot(composeRule: ComposeTestRule) : ComposeRobot(composeRule)
     }
 
     fun assertValidationErrorDisplayed(message: String) {
-        composeRule.onNodeWithText(message).assertIsDisplayed()
+        waitUntilAssertionPasses {
+            composeRule.onNodeWithText(message).assertIsDisplayed()
+        }
+    }
+
+    fun assertCategorySelected(name: String) {
+        val chipTag = TestTags.formCategoryChip(name)
+        waitUntilAssertionPasses {
+            composeRule.onNodeWithTag(chipTag)
+                .performScrollTo()
+                .assertIsSelected()
+        }
     }
 
     fun assertTitleRequiredError() {
@@ -109,6 +154,37 @@ class ExpenseFormRobot(composeRule: ComposeTestRule) : ComposeRobot(composeRule)
 
     fun assertPriceGreaterThanZeroError() {
         assertValidationErrorDisplayed(PRICE_REQUIRED_ERROR)
+    }
+
+    fun assertTypeIsOutgo() {
+        assertTypeLabel(TYPE_OUTGO_LABEL)
+    }
+
+    fun assertTypeIsIncome() {
+        assertTypeLabel(TYPE_INCOME_LABEL)
+    }
+
+    fun assertDetailsCollapsed() {
+        waitUntilAssertionPasses {
+            composeRule.onNodeWithTag(TestTags.FORM_PLACE_INPUT).assertDoesNotExist()
+            composeRule.onNodeWithTag(TestTags.FORM_DATE_TODAY).assertIsDisplayed()
+            composeRule.onNodeWithTag(TestTags.FORM_DATE_YESTERDAY).assertIsDisplayed()
+        }
+    }
+
+    fun assertDetailsExpanded() {
+        waitUntilAssertionPasses {
+            composeRule.onNodeWithTag(TestTags.FORM_PLACE_INPUT).performScrollTo().assertIsDisplayed()
+            composeRule.onNodeWithTag(TestTags.FORM_DESCRIPTION_INPUT).performScrollTo().assertIsDisplayed()
+        }
+    }
+
+    fun assertPriceFocused() {
+        assertFieldFocused(TestTags.FORM_PRICE_INPUT)
+    }
+
+    fun assertTitleFocused() {
+        assertFieldFocused(TestTags.FORM_TITLE_INPUT)
     }
 
     fun assertSuggestionAppearsAbove(first: String, second: String) {
@@ -124,14 +200,35 @@ class ExpenseFormRobot(composeRule: ComposeTestRule) : ComposeRobot(composeRule)
         )
     }
 
-    private fun selectExpenseType(tag: String) {
+    private fun ensureTypeSelected(label: String) {
+        waitForTag(TestTags.FORM_TYPE_TOGGLE)
+        if (composeRule.onAllNodes(hasTestTag(TestTags.FORM_TYPE_TOGGLE) and hasText(label))
+                .fetchSemanticsNodes()
+                .isEmpty()
+        ) {
+            composeRule.onNodeWithTag(TestTags.FORM_TYPE_TOGGLE)
+                .performScrollTo()
+                .performClick()
+        }
+    }
+
+    private fun assertTypeLabel(label: String) {
+        waitUntilAssertionPasses {
+            composeRule.onNodeWithTag(TestTags.FORM_TYPE_TOGGLE).assertTextContains(label)
+        }
+    }
+
+    private fun assertFieldFocused(tag: String) {
+        waitUntilAssertionPasses {
+            composeRule.onNodeWithTag(tag).assertIsFocused()
+        }
+    }
+
+    private fun performFieldImeAction(tag: String) {
         waitForTag(tag)
-        // Invoke OnClick semantics action directly after scrolling for reliable segmented-button selection.
         composeRule.onNodeWithTag(tag)
             .performScrollTo()
-            .performSemanticsAction(SemanticsActions.OnClick)
-        composeRule.waitForIdle()
-        composeRule.onNodeWithTag(tag).assertIsSelected()
+            .performImeAction()
     }
 
     private fun enterFieldText(tag: String, value: String) {

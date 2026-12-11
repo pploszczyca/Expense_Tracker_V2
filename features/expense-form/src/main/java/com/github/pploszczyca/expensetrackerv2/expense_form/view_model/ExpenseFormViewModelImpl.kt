@@ -23,6 +23,7 @@ import com.github.pploszczyca.expensetrackerv2.usecases.expense.GetExpensesTitle
 import com.github.pploszczyca.expensetrackerv2.usecases.expense.InsertExpense
 import com.github.pploszczyca.expensetrackerv2.usecases.expense.UpdateExpense
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -32,6 +33,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import timber.log.Timber
+import java.math.BigDecimal
+import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 
 @HiltViewModel
@@ -54,6 +57,8 @@ class ExpenseFormViewModelImpl @Inject constructor(
 
     @Volatile
     private var _categories: List<Category> = emptyList()
+
+    private val savingGuard = AtomicBoolean(false)
 
     private val _viewState: MutableStateFlow<ViewState> = MutableStateFlow(
         if (expenseId == null) {
@@ -143,6 +148,7 @@ class ExpenseFormViewModelImpl @Inject constructor(
                             isLoading = false,
                             title = expense.title,
                             price = expense.price,
+                            priceInput = expense.price.toString(),
                             chosenCategoryId = chosenCategoryId,
                             date = expense.date,
                             placeName = expense.place,
@@ -186,8 +192,13 @@ class ExpenseFormViewModelImpl @Inject constructor(
     }
 
     override fun onPriceChanged(price: String) {
+        val sanitized = currencyFormatter.sanitizeInput(price)
+        val parsed = currencyFormatter.parseOrNull(sanitized)?.let(Price::of) ?: Price.ZERO
         _viewState.update {
-            it.copy(price = price.let(currencyFormatter::format).let(Price::of))
+            it.copy(
+                priceInput = sanitized,
+                price = parsed,
+            )
         }
     }
 
@@ -200,6 +211,17 @@ class ExpenseFormViewModelImpl @Inject constructor(
     override fun onOutgoValueChanged() {
         _viewState.updateTransform {
             copy(type = Expense.Type.Outgo)
+        }
+    }
+
+    override fun onToggleType() {
+        _viewState.updateTransform {
+            copy(
+                type = when (type) {
+                    Expense.Type.Outgo -> Expense.Type.Income
+                    Expense.Type.Income -> Expense.Type.Outgo
+                }
+            )
         }
     }
 
@@ -243,53 +265,67 @@ class ExpenseFormViewModelImpl @Inject constructor(
     }
 
     override fun onSubmitButtonClicked() {
-        viewModelScope.launch(dispatcherProvider.default) {
-            Timber.d("Submit button clicked")
-            if (viewState.value.isAllDataValidated().not()) {
+        val currentState = viewState.value
+        if (!currentState.isAllDataValidated()) {
+            viewModelScope.launch(dispatcherProvider.default) {
+                Timber.d("Submit button clicked")
                 _routeActions.emit(RouteAction.ShowSnackBar)
-                return@launch
             }
+            return
+        }
+        if (!savingGuard.compareAndSet(false, true)) return
 
-            when (expenseId == null) {
-                true -> performInsertingExpense()
-                false -> performUpdatingExpense(expenseId)
+        _viewState.update { it.copy(isSaving = true) }
+        viewModelScope.launch(dispatcherProvider.default) {
+            try {
+                when (expenseId == null) {
+                    true -> performInsertingExpense(currentState)
+                    false -> performUpdatingExpense(expenseId, currentState)
+                }
+                navigationRouter.goBack()
+            } catch (e: CancellationException) {
+                savingGuard.set(false)
+                _viewState.update { it.copy(isSaving = false) }
+                throw e
+            } catch (e: Exception) {
+                Timber.e(e, "Failed to save expense")
+                savingGuard.set(false)
+                _viewState.update { it.copy(isSaving = false) }
+                _routeActions.emit(RouteAction.ShowSaveError)
             }
-
-            navigationRouter.goBack()
         }
     }
+
+    private fun ViewState.resolvedTitle(): String =
+        title.trim().ifEmpty { chosenCategory()?.name.orEmpty() }
 
     private fun ViewState.isAllDataValidated(): Boolean =
-        title != "" && price != Price.ZERO
+        resolvedTitle().isNotBlank() && price.amount > BigDecimal.ZERO
 
-    private suspend fun performInsertingExpense() {
+    private suspend fun performInsertingExpense(state: ViewState) {
         Timber.d("Inserting expense")
-        with(viewState.value) {
-            insertExpense(
-                title = title,
-                price = price,
-                date = date,
-                description = description,
-                place = placeName,
-                category = chosenCategory(),
-                type = type,
-            )
-        }
+        insertExpense(
+            title = state.resolvedTitle(),
+            price = state.price,
+            date = state.date,
+            description = state.description,
+            place = state.placeName,
+            category = state.chosenCategory(),
+            type = state.type,
+        )
     }
 
-    private suspend fun performUpdatingExpense(expenseId: Id) {
-        with(viewState.value) {
-            updateExpense(
-                id = expenseId,
-                title = title,
-                price = price,
-                date = date,
-                description = description,
-                place = placeName,
-                category = chosenCategory(),
-                type = type,
-            )
-        }
+    private suspend fun performUpdatingExpense(expenseId: Id, state: ViewState) {
+        updateExpense(
+            id = expenseId,
+            title = state.resolvedTitle(),
+            price = state.price,
+            date = state.date,
+            description = state.description,
+            place = state.placeName,
+            category = state.chosenCategory(),
+            type = state.type,
+        )
     }
 
     private fun ViewState.chosenCategory(): Category? =

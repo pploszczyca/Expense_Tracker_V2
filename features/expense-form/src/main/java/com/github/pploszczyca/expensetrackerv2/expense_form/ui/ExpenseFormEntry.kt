@@ -47,7 +47,7 @@ fun ExpenseFormEntry(
                     if (viewState.shouldShowDeleteButton) {
                         TopAppBarAction(
                             iconImage = Icons.Default.Delete,
-                            contentDescription = "Delete Expense",
+                            contentDescription = stringResource(id = R.string.delete_expense_content_description),
                             onActionClicked = viewModel::onDeleteButtonClicked,
                             modifier = Modifier.testTag(TestTags.FORM_DELETE_BUTTON),
                         )
@@ -75,8 +75,7 @@ fun ExpenseFormEntry(
                         onPlaceNameChanged = viewModel::onPlaceNameChanged,
                         onDescriptionChanged = viewModel::onDescriptionChanged,
                         onSubmitButtonClicked = viewModel::onSubmitButtonClicked,
-                        onIncomeValueChanged = viewModel::onIncomeValueChanged,
-                        onOutgoValueChanged = viewModel::onOutgoValueChanged,
+                        onToggleType = viewModel::onToggleType,
                     )
                 }
             }
@@ -89,13 +88,17 @@ private fun HandleRouteActions(
     routeAction: SharedFlow<ExpenseFormViewModel.RouteAction>,
     snackBarHostState: SnackbarHostState,
 ) {
-    val errorMessage = stringResource(id = R.string.expense_form_data_incorrect)
-    LaunchedEffect(Unit) {
+    val validationErrorMessage = stringResource(id = R.string.expense_form_data_incorrect)
+    val saveErrorMessage = stringResource(id = R.string.expense_form_save_error)
+    LaunchedEffect(routeAction, snackBarHostState, validationErrorMessage, saveErrorMessage) {
         routeAction
             .collectLatest {
                 when (it) {
                     ExpenseFormViewModel.RouteAction.ShowSnackBar ->
-                        snackBarHostState.showSnackbar(errorMessage)
+                        snackBarHostState.showSnackbar(validationErrorMessage)
+
+                    ExpenseFormViewModel.RouteAction.ShowSaveError ->
+                        snackBarHostState.showSnackbar(saveErrorMessage)
                 }
             }
     }

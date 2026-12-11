@@ -19,6 +19,7 @@ abstract class ExpenseFormViewModel : ViewModel() {
     abstract fun onPriceChanged(price: String)
     abstract fun onIncomeValueChanged()
     abstract fun onOutgoValueChanged()
+    abstract fun onToggleType()
     abstract fun onCategoryChanged(categoryId: Id?)
     abstract fun onDateChanged(date: ExpenseDate)
     abstract fun onPlaceNameChanged(placeName: String)
@@ -33,6 +34,7 @@ abstract class ExpenseFormViewModel : ViewModel() {
         val isLoading: Boolean = true,
         val title: String = "",
         val price: Price = Price.ZERO,
+        val priceInput: String = "",
         val chosenCategoryId: Id? = null,
         val date: ExpenseDate = ExpenseDate.now(),
         val placeName: String? = null,
@@ -46,6 +48,7 @@ abstract class ExpenseFormViewModel : ViewModel() {
         val shouldShowDeleteButton: Boolean = false,
         val shouldOpenKeyboard: Boolean = false,
         val shouldShowDeleteDialog: Boolean = false,
+        val isSaving: Boolean = false,
     ) {
         data class Category(
             val id: Id = Id.NO_ID,
@@ -56,6 +59,7 @@ abstract class ExpenseFormViewModel : ViewModel() {
 
     sealed interface RouteAction {
         object ShowSnackBar : RouteAction
+        object ShowSaveError : RouteAction
     }
 }
 

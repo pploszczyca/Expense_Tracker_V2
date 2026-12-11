@@ -21,8 +21,8 @@ object TestTags {
     fun expenseCard(title: String): String = "expense_card_$title"
 
     // Expense Form
-    const val FORM_TYPE_OUTGO = "form_type_outgo"
-    const val FORM_TYPE_INCOME = "form_type_income"
+    const val FORM_TYPE_TOGGLE = "form_type_toggle"
+    const val FORM_DETAILS_TOGGLE = "form_details_toggle"
     const val FORM_PRICE_INPUT = "form_price_input"
     const val FORM_TITLE_INPUT = "form_title_input"
     const val FORM_PLACE_INPUT = "form_place_input"

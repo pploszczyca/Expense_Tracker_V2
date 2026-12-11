@@ -50,7 +50,6 @@ private fun BehaviorSpec.expenseFormViewModelImplTest() {
     val insertExpense: InsertExpense = mockk()
     val updateExpense: UpdateExpense = mockk()
     val navigationRouter: NavigationRouter = mockk(relaxed = true)
-    val currencyFormatter: CurrencyFormatter = mockk()
     val deleteExpense: DeleteExpense = mockk()
 
     fun tested(
@@ -62,7 +61,7 @@ private fun BehaviorSpec.expenseFormViewModelImplTest() {
         insertExpense: InsertExpense = noOp(),
         updateExpense: UpdateExpense = noOp(),
         navigationRouter: NavigationRouter = noOp(),
-        currencyFormatter: CurrencyFormatter = noOp(),
+        currencyFormatter: CurrencyFormatter = CurrencyFormatter(),
         deleteExpense: DeleteExpense = noOp(),
     ): ExpenseFormViewModel =
         ExpenseFormViewModelImpl(
@@ -118,7 +117,7 @@ private fun BehaviorSpec.expenseFormViewModelImplTest() {
             shouldOpenKeyboard = true,
         )
 
-        every { savedStateHandle.get<Int>("EXPENSE_ID") } returns null
+        every { savedStateHandle.get<String>("EXPENSE_ID") } returns null
         coEvery { getExpensesTitles() } returns titles
         coEvery { getExpensesPlaces() } returns places
         coEvery { getCategories() } returns categories
@@ -159,20 +158,20 @@ private fun BehaviorSpec.expenseFormViewModelImplTest() {
             val price = "2.00"
             val priceBigDecimal = price.toBigDecimal()
 
-            every { currencyFormatter.format(price) } returns priceBigDecimal
-
             val actualViewState = tested(
                 savedStateHandle = savedStateHandle,
                 getExpensesTitles = getExpensesTitles,
                 getExpensesPlaces = getExpensesPlaces,
                 getCategories = getCategories,
-                currencyFormatter = currencyFormatter,
             ).apply {
                 onPriceChanged(price)
             }.viewState.value
 
             Then("Price will be changed") {
-                val expectedViewState = viewState.copy(price = Price.of(priceBigDecimal))
+                val expectedViewState = viewState.copy(
+                    price = Price.of(priceBigDecimal),
+                    priceInput = price,
+                )
 
                 actualViewState shouldBe expectedViewState
             }
@@ -207,7 +206,7 @@ private fun BehaviorSpec.expenseFormViewModelImplTest() {
                 onCategoryChanged(secondCategoryId)
             }.viewState.value
 
-            Then("Price will be changed") {
+            Then("Category will be selected") {
                 val newCategories = listOf(
                     ExpenseFormViewModel.ViewState.Category(
                         id = categoryId,
@@ -267,22 +266,55 @@ private fun BehaviorSpec.expenseFormViewModelImplTest() {
             }
         }
 
+        When("Place name is cleared") {
+            val actualViewState = tested(
+                savedStateHandle = savedStateHandle,
+                getExpensesTitles = getExpensesTitles,
+                getExpensesPlaces = getExpensesPlaces,
+                getCategories = getCategories,
+            ).apply {
+                onPlaceNameChanged("Biedronka")
+                onPlaceNameChanged("")
+            }.viewState.value
+
+            Then("Place name resets to null") {
+                actualViewState shouldBe viewState.copy(placeName = null)
+            }
+        }
+
+        When("Description is cleared") {
+            val actualViewState = tested(
+                savedStateHandle = savedStateHandle,
+                getExpensesTitles = getExpensesTitles,
+                getExpensesPlaces = getExpensesPlaces,
+                getCategories = getCategories,
+            ).apply {
+                onDescriptionChanged("Some description")
+                onDescriptionChanged("")
+            }.viewState.value
+
+            Then("Description resets to null") {
+                actualViewState shouldBe viewState.copy(description = null)
+            }
+        }
+
         forAll(
-            row("", "", Price.ZERO.amount),
-            row("title", "", Price.ZERO.amount),
-            row("", "2.00, ", 2.00.toBigDecimal())
-        ) { title, price, formattedPrice ->
+            row("", ""),
+            row("title", ""),
+            row("", "2.00"),
+            row("   ", "2.00"),
+            row("title", "0"),
+            row("title", "0.00"),
+            row("title", "abc"),
+        ) { title, price ->
             And("Data are not valid (title: $title, price: $price)") {
                 When("Submit button is clicked") {
-                    every { currencyFormatter.format(price) } returns formattedPrice
-
                     val viewModel = tested(
                         savedStateHandle = savedStateHandle,
                         getExpensesTitles = getExpensesTitles,
                         getExpensesPlaces = getExpensesPlaces,
                         getCategories = getCategories,
                         insertExpense = insertExpense,
-                        currencyFormatter = currencyFormatter,
                     )
 
                     Then("SnackBar should be showed") {
@@ -311,7 +343,6 @@ private fun BehaviorSpec.expenseFormViewModelImplTest() {
             val description = "new description"
 
             coEvery { insertExpense(any(), any(), any(), any(), any(), any(), any()) } returns Unit
-            every { currencyFormatter.format(price) } returns price.toBigDecimal()
 
             When("Data are valid") {
                 And("Submit button is clicked") {
@@ -322,7 +353,6 @@ private fun BehaviorSpec.expenseFormViewModelImplTest() {
                         getCategories = getCategories,
                         insertExpense = insertExpense,
                         navigationRouter = navigationRouter,
-                        currencyFormatter = currencyFormatter,
                     ).apply {
                         onTitleChanged(title)
                         onPriceChanged(price)
@@ -397,7 +427,6 @@ private fun BehaviorSpec.expenseFormViewModelImplTest() {
                 getExpensesTitles = getExpensesTitles,
                 getExpensesPlaces = getExpensesPlaces,
                 getCategories = getCategories,
-                currencyFormatter = currencyFormatter,
             )
 
             Then("Form is immediately interactive and all metadata requests start concurrently") {
@@ -410,7 +439,6 @@ private fun BehaviorSpec.expenseFormViewModelImplTest() {
             }
 
             And("User edits form before metadata completes") {
-                every { currencyFormatter.format("12.50") } returns "12.50".toBigDecimal()
                 viewModel.onTitleChanged("Coffee")
                 viewModel.onPriceChanged("12.50")
                 viewModel.onCategoryChanged(secondCategoryId)
@@ -422,6 +450,7 @@ private fun BehaviorSpec.expenseFormViewModelImplTest() {
                     viewModel.viewState.value shouldBe viewState.copy(
                         title = "Coffee",
                         price = Price.of("12.50"),
+                        priceInput = "12.50",
                         chosenCategoryId = secondCategoryId,
                         categories = listOf(
                             ExpenseFormViewModel.ViewState.Category(
@@ -448,7 +477,6 @@ private fun BehaviorSpec.expenseFormViewModelImplTest() {
             coEvery { getExpensesTitles() } coAnswers { titlesDeferred.await() }
             coEvery { getExpensesPlaces() } coAnswers { placesDeferred.await() }
             coEvery { getCategories() } coAnswers { categoriesDeferred.await() }
-            every { currencyFormatter.format("10.00") } returns "10.00".toBigDecimal()
             coEvery { insertExpense(any(), any(), any(), any(), any(), any(), any()) } returns Unit
 
             tested(
@@ -458,7 +486,6 @@ private fun BehaviorSpec.expenseFormViewModelImplTest() {
                 getCategories = getCategories,
                 insertExpense = insertExpense,
                 navigationRouter = navigationRouter,
-                currencyFormatter = currencyFormatter,
             ).apply {
                 onTitleChanged("Tea")
                 onPriceChanged("10.00")
@@ -479,6 +506,177 @@ private fun BehaviorSpec.expenseFormViewModelImplTest() {
                     )
                 }
                 coVerify { navigationRouter.goBack() }
+            }
+        }
+
+        forAll(
+            row("15,5", "15.5", Price.of("15.50")),
+            row("12.", "12.", Price.of("12.00")),
+            row("", "", Price.ZERO),
+            row("abc", "", Price.ZERO),
+        ) { input, expectedPriceInput, expectedPrice ->
+            When("Price input is \"$input\"") {
+                val actualViewState = tested(
+                    savedStateHandle = savedStateHandle,
+                    getExpensesTitles = getExpensesTitles,
+                    getExpensesPlaces = getExpensesPlaces,
+                    getCategories = getCategories,
+                ).apply {
+                    onPriceChanged(input)
+                }.viewState.value
+
+                Then("Price input is sanitized to \"$expectedPriceInput\" and price is $expectedPrice") {
+                    actualViewState shouldBe viewState.copy(
+                        priceInput = expectedPriceInput,
+                        price = expectedPrice,
+                    )
+                }
+            }
+        }
+
+        When("Type is toggled twice") {
+            val viewModel = tested(
+                savedStateHandle = savedStateHandle,
+                getExpensesTitles = getExpensesTitles,
+                getExpensesPlaces = getExpensesPlaces,
+                getCategories = getCategories,
+            )
+
+            Then("Type switches from Outgo to Income and back to Outgo") {
+                viewModel.viewState.value.type shouldBe Expense.Type.Outgo
+                viewModel.onToggleType()
+                viewModel.viewState.value.type shouldBe Expense.Type.Income
+                viewModel.onToggleType()
+                viewModel.viewState.value.type shouldBe Expense.Type.Outgo
+            }
+        }
+
+        When("Title is blank and a category is selected on submit") {
+            coEvery { insertExpense(any(), any(), any(), any(), any(), any(), any()) } returns Unit
+
+            tested(
+                savedStateHandle = savedStateHandle,
+                getExpensesTitles = getExpensesTitles,
+                getExpensesPlaces = getExpensesPlaces,
+                getCategories = getCategories,
+                insertExpense = insertExpense,
+                navigationRouter = navigationRouter,
+            ).apply {
+                onPriceChanged("12.00")
+                onCategoryChanged(secondCategoryId)
+                onSubmitButtonClicked()
+            }
+
+            Then("Expense is inserted with category name as title and chosen category") {
+                coVerify {
+                    insertExpense(
+                        title = secondCategoryName,
+                        price = Price.of("12.00"),
+                        date = any(),
+                        description = null,
+                        place = null,
+                        category = secondCategory,
+                        type = Expense.Type.Outgo,
+                    )
+                }
+                coVerify { navigationRouter.goBack() }
+            }
+        }
+
+        When("Title has surrounding whitespace on submit") {
+            coEvery { insertExpense(any(), any(), any(), any(), any(), any(), any()) } returns Unit
+
+            tested(
+                savedStateHandle = savedStateHandle,
+                getExpensesTitles = getExpensesTitles,
+                getExpensesPlaces = getExpensesPlaces,
+                getCategories = getCategories,
+                insertExpense = insertExpense,
+                navigationRouter = navigationRouter,
+            ).apply {
+                onTitleChanged("  Coffee  ")
+                onPriceChanged("8.50")
+                onSubmitButtonClicked()
+            }
+
+            Then("Expense is inserted with trimmed title") {
+                coVerify {
+                    insertExpense(
+                        title = "Coffee",
+                        price = Price.of("8.50"),
+                        date = any(),
+                        description = null,
+                        place = null,
+                        category = null,
+                        type = Expense.Type.Outgo,
+                    )
+                }
+                coVerify { navigationRouter.goBack() }
+            }
+        }
+
+        When("Submit button is clicked twice while saving is in progress") {
+            val insertDeferred = CompletableDeferred<Unit>()
+            coEvery { insertExpense(any(), any(), any(), any(), any(), any(), any()) } coAnswers {
+                insertDeferred.await()
+            }
+
+            val viewModel = tested(
+                savedStateHandle = savedStateHandle,
+                getExpensesTitles = getExpensesTitles,
+                getExpensesPlaces = getExpensesPlaces,
+                getCategories = getCategories,
+                insertExpense = insertExpense,
+                navigationRouter = navigationRouter,
+            ).apply {
+                onTitleChanged("Coffee")
+                onPriceChanged("10.00")
+                onSubmitButtonClicked()
+            }
+
+            Then("isSaving is true and second click is ignored") {
+                viewModel.viewState.value.isSaving shouldBe true
+                viewModel.onSubmitButtonClicked()
+                coVerify(exactly = 1) { insertExpense(any(), any(), any(), any(), any(), any(), any()) }
+                coVerify(exactly = 0) { navigationRouter.goBack() }
+
+                insertDeferred.complete(Unit)
+                coVerify(exactly = 1) { navigationRouter.goBack() }
+            }
+        }
+
+        When("Saving expense fails and user retries") {
+            var shouldFail = true
+            coEvery { insertExpense(any(), any(), any(), any(), any(), any(), any()) } coAnswers {
+                if (shouldFail) {
+                    shouldFail = false
+                    throw IllegalStateException("Save failed")
+                }
+            }
+
+            val viewModel = tested(
+                savedStateHandle = savedStateHandle,
+                getExpensesTitles = getExpensesTitles,
+                getExpensesPlaces = getExpensesPlaces,
+                getCategories = getCategories,
+                insertExpense = insertExpense,
+                navigationRouter = navigationRouter,
+            ).apply {
+                onTitleChanged("Coffee")
+                onPriceChanged("10.00")
+            }
+
+            Then("ShowSaveError is emitted, isSaving resets to false, and subsequent submit succeeds") {
+                viewModel.routeActions.test {
+                    viewModel.onSubmitButtonClicked()
+                    awaitItem() shouldBe ExpenseFormViewModel.RouteAction.ShowSaveError
+                    viewModel.viewState.value.isSaving shouldBe false
+                    coVerify(exactly = 0) { navigationRouter.goBack() }
+
+                    viewModel.onSubmitButtonClicked()
+                    coVerify(exactly = 2) { insertExpense(any(), any(), any(), any(), any(), any(), any()) }
+                    coVerify(exactly = 1) { navigationRouter.goBack() }
+                }
             }
         }
     }
@@ -520,6 +718,7 @@ private fun BehaviorSpec.expenseFormViewModelImplTest() {
         val viewState = ExpenseFormViewModel.ViewState(
             title = title,
             price = price,
+            priceInput = price.toString(),
             chosenCategoryId = categoryId,
             date = date,
             placeName = place,
@@ -585,7 +784,6 @@ private fun BehaviorSpec.expenseFormViewModelImplTest() {
                     any()
                 )
             } returns Unit
-            every { currencyFormatter.format(newPrice) } returns newPrice.toBigDecimal()
 
             When("Data are valid") {
                 And("Submit button is clicked") {
@@ -597,7 +795,6 @@ private fun BehaviorSpec.expenseFormViewModelImplTest() {
                         getExpense = getExpense,
                         updateExpense = updateExpense,
                         navigationRouter = navigationRouter,
-                        currencyFormatter = currencyFormatter,
                     ).apply {
                         onTitleChanged(newTitle)
                         onPriceChanged(newPrice)
@@ -609,7 +806,7 @@ private fun BehaviorSpec.expenseFormViewModelImplTest() {
                         onSubmitButtonClicked()
                     }
 
-                    Then("New expense should be inserted") {
+                    Then("Expense should be updated") {
                         coVerify {
                             updateExpense(
                                 id = expenseId,

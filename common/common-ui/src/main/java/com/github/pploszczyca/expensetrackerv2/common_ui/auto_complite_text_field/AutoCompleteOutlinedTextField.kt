@@ -3,6 +3,7 @@ package com.github.pploszczyca.expensetrackerv2.common_ui.auto_complite_text_fie
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Title
@@ -15,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
@@ -53,6 +55,8 @@ fun AutoCompleteOutlinedTextField(
     isError: Boolean = false,
     supportingText: String? = null,
     textFieldModifier: Modifier = Modifier,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
+    focusRequester: FocusRequester? = null,
 ) {
     var shouldShowDropdown by remember { mutableStateOf(false) }
     val suggestions = remember(value, shouldShowDropdown, suggestionsInput) {
@@ -69,7 +73,9 @@ fun AutoCompleteOutlinedTextField(
             icon = icon,
             label = label,
             keyboardOptions = keyboardOptions,
+            keyboardActions = keyboardActions,
             focusOnLoad = focusOnLoad,
+            focusRequester = focusRequester,
             isError = isError,
             supportingText = supportingText,
             modifier = textFieldModifier

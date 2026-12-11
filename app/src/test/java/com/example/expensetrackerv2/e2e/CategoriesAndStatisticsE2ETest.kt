@@ -3,6 +3,7 @@ package com.example.expensetrackerv2.e2e
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import com.example.expensetrackerv2.MainActivity
 import com.example.expensetrackerv2.e2e.robots.categorySettings
+import com.example.expensetrackerv2.e2e.robots.expenseForm
 import com.example.expensetrackerv2.e2e.robots.mainScreen
 import com.example.expensetrackerv2.e2e.robots.statistics
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -54,6 +55,40 @@ class CategoriesAndStatisticsE2ETest {
             assertOutgoContains("25.00")
             assertTotalContains("-25.00")
             assertCategoryBreakdown(categoryName = "Food", amountWithPercentage = "25.00 (100%)")
+        }
+    }
+
+    @Test
+    fun selectingCategoryWithBlankTitle_usesCategoryNameAsExpenseTitle() {
+        composeRule.mainScreen {
+            openCategories()
+        }
+        composeRule.categorySettings {
+            waitUntilVisible()
+            addCategory("Food")
+            navigateBack()
+        }
+        composeRule.mainScreen {
+            waitUntilVisible()
+            tapAddExpense()
+        }
+        composeRule.expenseForm {
+            waitUntilVisible()
+            enterPrice("25,50")
+            selectCategory("Food")
+            submit()
+        }
+        composeRule.mainScreen {
+            waitUntilVisible()
+            assertExpenseVisible("Food")
+            assertExpenseHasCategory(title = "Food", categoryName = "Food")
+            assertWalletBalance("-25.50")
+            openStatistics()
+        }
+        composeRule.statistics {
+            waitUntilVisible()
+            assertOutgoContains("25.50")
+            assertCategoryBreakdown(categoryName = "Food", amountWithPercentage = "25.50 (100%)")
         }
     }
 }

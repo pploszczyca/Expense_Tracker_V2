@@ -1,5 +1,6 @@
 package com.github.pploszczyca.expensetrackerv2.expense_form.ui
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -15,15 +16,19 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Message
 import androidx.compose.material.icons.filled.AttachMoney
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Title
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -32,6 +37,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,6 +46,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -51,8 +58,6 @@ import androidx.compose.ui.unit.dp
 import com.github.pploszczyca.expensetrackerv2.common_ui.auto_complite_text_field.AutoCompleteOutlinedTextField
 import com.github.pploszczyca.expensetrackerv2.common_ui.calendar_field.CalendarDialogField
 import com.github.pploszczyca.expensetrackerv2.common_ui.expense_form_text_field.ExpenseFormTextField
-import com.github.pploszczyca.expensetrackerv2.common_ui.switcher.SwitchValue
-import com.github.pploszczyca.expensetrackerv2.common_ui.switcher.Switcher
 import com.github.pploszczyca.expensetrackerv2.common_ui.testing.TestTags
 import com.github.pploszczyca.expensetrackerv2.common_ui.theme.ExpenseColor
 import com.github.pploszczyca.expensetrackerv2.common_ui.theme.IncomeColor
@@ -62,6 +67,7 @@ import com.github.pploszczyca.expensetrackerv2.domain.Id
 import com.github.pploszczyca.expensetrackerv2.domain.Price
 import com.github.pploszczyca.expensetrackerv2.expense_form.view_model.ExpenseFormViewModel
 import com.github.pploszczyca.expensetrackerv2.features.expense_form.R
+import java.math.BigDecimal
 import java.time.LocalDate
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -75,12 +81,18 @@ internal fun ExpenseForm(
     onPlaceNameChanged: (placeName: String) -> Unit = {},
     onDescriptionChanged: (description: String) -> Unit = {},
     onSubmitButtonClicked: () -> Unit = {},
-    onIncomeValueChanged: () -> Unit = {},
-    onOutgoValueChanged: () -> Unit = {},
+    onToggleType: () -> Unit = {},
 ) {
     var hasAttemptedSubmit by rememberSaveable { mutableStateOf(false) }
-    val isTitleInvalid = hasAttemptedSubmit && viewState.title.isBlank()
-    val isPriceInvalid = hasAttemptedSubmit && viewState.price == Price.ZERO
+    val isTitleInvalid = hasAttemptedSubmit && viewState.title.isBlank() && viewState.chosenCategoryId == null
+    val isPriceInvalid = hasAttemptedSubmit && viewState.price.amount <= BigDecimal.ZERO
+
+    val titleFocusRequester = remember { FocusRequester() }
+    val descriptionFocusRequester = remember { FocusRequester() }
+    val submitAction = {
+        hasAttemptedSubmit = true
+        onSubmitButtonClicked()
+    }
 
     val todayDate = remember { ExpenseDate.now() }
     val yesterdayDate = remember { ExpenseDate.of(LocalDate.now().minusDays(1)) }
@@ -98,34 +110,58 @@ internal fun ExpenseForm(
                 .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // 1. Hero Card: Transaction Type + Prominent Amount
+            // 1. Quick Entry Card: Amount + Type Toggle Pill + Title + Category Chips
             ElevatedCard(
                 shape = RoundedCornerShape(20.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
-                    modifier = Modifier.padding(vertical = 8.dp)
+                    modifier = Modifier.padding(vertical = 10.dp)
                 ) {
-                    Switcher(
-                        value = when (viewState.type) {
-                            Expense.Type.Income -> SwitchValue.On
-                            Expense.Type.Outgo -> SwitchValue.Off
-                        },
-                        onText = "Income (+)",
-                        offText = "Outgo (-)",
-                        title = null,
-                        offTestTag = TestTags.FORM_TYPE_OUTGO,
-                        onTestTag = TestTags.FORM_TYPE_INCOME,
-                        onValueChange = {
-                            when (it) {
-                                SwitchValue.On -> onIncomeValueChanged()
-                                SwitchValue.Off -> onOutgoValueChanged()
-                            }
-                        }
-                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = stringResource(id = R.string.expense_form_type),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        val isIncome = viewState.type == Expense.Type.Income
+                        FilterChip(
+                            selected = isIncome,
+                            onClick = onToggleType,
+                            modifier = Modifier.testTag(TestTags.FORM_TYPE_TOGGLE),
+                            label = {
+                                Text(
+                                    text = stringResource(
+                                        id = if (isIncome) R.string.expense_type_income else R.string.expense_type_outgo
+                                    ),
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                            },
+                            colors = FilterChipDefaults.filterChipColors(
+                                containerColor = ExpenseColor.copy(alpha = 0.14f),
+                                labelColor = MaterialTheme.colorScheme.onSurface,
+                                selectedContainerColor = IncomeColor.copy(alpha = 0.22f),
+                                selectedLabelColor = MaterialTheme.colorScheme.onSurface,
+                            ),
+                            border = FilterChipDefaults.filterChipBorder(
+                                enabled = true,
+                                selected = isIncome,
+                                borderColor = ExpenseColor.copy(alpha = 0.45f),
+                                selectedBorderColor = IncomeColor.copy(alpha = 0.65f),
+                            ),
+                        )
+                    }
 
                     ExpenseFormTextField(
-                        value = viewState.price,
+                        value = viewState.priceInput,
+                        placeholder = "0.00",
+                        focusOnLoad = viewState.shouldOpenKeyboard,
                         modifier = Modifier.testTag(TestTags.FORM_PRICE_INPUT),
                         onValueChange = onPriceChanged,
                         icon = Icons.Default.AttachMoney,
@@ -137,37 +173,40 @@ internal fun ExpenseForm(
                             color = amountColor,
                         ),
                         keyboardOptions = KeyboardOptions(
-                            keyboardType = KeyboardType.Number,
+                            keyboardType = KeyboardType.Decimal,
                             imeAction = ImeAction.Next,
-                        )
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onNext = { titleFocusRequester.requestFocus() }
+                        ),
                     )
-                }
-            }
 
-            // 2. Main Info Card: Title & Category Chips
-            ElevatedCard(
-                shape = RoundedCornerShape(20.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(
-                    modifier = Modifier.padding(vertical = 10.dp)
-                ) {
                     AutoCompleteOutlinedTextField(
                         value = viewState.title,
                         onValueChange = onTitleChanged,
                         icon = Icons.Default.Title,
-                        label = stringResource(id = R.string.expense_form_title),
+                        label = stringResource(
+                            id = if (viewState.chosenCategoryId != null) {
+                                R.string.expense_form_title_optional
+                            } else {
+                                R.string.expense_form_title
+                            }
+                        ),
                         suggestionsInput = viewState.previousTitles,
+                        focusRequester = titleFocusRequester,
+                        focusOnLoad = false,
                         isError = isTitleInvalid,
                         supportingText = if (isTitleInvalid) stringResource(id = R.string.expense_form_title_error) else null,
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Text,
-                            imeAction = ImeAction.Next,
+                            imeAction = ImeAction.Done,
                             capitalization = KeyboardCapitalization.Words,
                             autoCorrectEnabled = true,
                             showKeyboardOnFocus = true,
                         ),
-                        focusOnLoad = viewState.shouldOpenKeyboard,
+                        keyboardActions = KeyboardActions(
+                            onDone = { submitAction() }
+                        ),
                         textFieldModifier = Modifier.testTag(TestTags.FORM_TITLE_INPUT),
                     )
 
@@ -208,26 +247,41 @@ internal fun ExpenseForm(
                 }
             }
 
-            // 3. Details Card: Date (with Today/Yesterday quick chips), Place, Notes
+            // 2. Quick Date Chips + Collapsible Details
+            val hasInitialDetails = viewState.placeName != null ||
+                viewState.description != null ||
+                (viewState.date != todayDate && viewState.date != yesterdayDate)
+            var isDetailsExpanded by rememberSaveable { mutableStateOf(hasInitialDetails) }
+
             ElevatedCard(
                 shape = RoundedCornerShape(20.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
-                    modifier = Modifier.padding(vertical = 10.dp)
+                    modifier = Modifier.padding(vertical = 8.dp)
                 ) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 14.dp),
+                            .padding(horizontal = 12.dp, vertical = 4.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(
-                            text = stringResource(id = R.string.expense_form_details),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        TextButton(
+                            onClick = { isDetailsExpanded = !isDetailsExpanded },
+                            modifier = Modifier.testTag(TestTags.FORM_DETAILS_TOGGLE),
+                        ) {
+                            Text(text = stringResource(id = R.string.expense_form_more_details))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Icon(
+                                imageVector = if (isDetailsExpanded) {
+                                    Icons.Default.KeyboardArrowUp
+                                } else {
+                                    Icons.Default.KeyboardArrowDown
+                                },
+                                contentDescription = null,
+                            )
+                        }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             FilterChip(
                                 selected = viewState.date == todayDate,
@@ -244,44 +298,55 @@ internal fun ExpenseForm(
                         }
                     }
 
-                    CalendarDialogField(
-                        date = viewState.date.toString(),
-                        label = stringResource(id = R.string.expense_form_date),
-                        onDatePickerPick = {
-                            onDateChanged(ExpenseDate.of(it))
+                    AnimatedVisibility(visible = isDetailsExpanded) {
+                        Column {
+                            CalendarDialogField(
+                                date = viewState.date.toString(),
+                                label = stringResource(id = R.string.expense_form_date),
+                                onDatePickerPick = {
+                                    onDateChanged(ExpenseDate.of(it))
+                                }
+                            )
+
+                            AutoCompleteOutlinedTextField(
+                                value = viewState.placeName.orEmpty(),
+                                onValueChange = onPlaceNameChanged,
+                                icon = Icons.Default.Place,
+                                label = stringResource(id = R.string.expense_form_place),
+                                suggestionsInput = viewState.previousPlaceNames,
+                                keyboardOptions = KeyboardOptions(
+                                    keyboardType = KeyboardType.Text,
+                                    imeAction = ImeAction.Next,
+                                    capitalization = KeyboardCapitalization.Words,
+                                    autoCorrectEnabled = true,
+                                ),
+                                keyboardActions = KeyboardActions(
+                                    onNext = { descriptionFocusRequester.requestFocus() }
+                                ),
+                                textFieldModifier = Modifier.testTag(TestTags.FORM_PLACE_INPUT),
+                            )
+
+                            ExpenseFormTextField(
+                                value = viewState.description.orEmpty(),
+                                modifier = Modifier.testTag(TestTags.FORM_DESCRIPTION_INPUT),
+                                onValueChange = onDescriptionChanged,
+                                icon = Icons.AutoMirrored.Default.Message,
+                                label = stringResource(id = R.string.expense_form_description),
+                                singleLine = false,
+                                minLines = 2,
+                                focusRequester = descriptionFocusRequester,
+                                keyboardOptions = KeyboardOptions(
+                                    capitalization = KeyboardCapitalization.Sentences,
+                                    keyboardType = KeyboardType.Text,
+                                    imeAction = ImeAction.Done,
+                                    autoCorrectEnabled = true,
+                                ),
+                                keyboardActions = KeyboardActions(
+                                    onDone = { submitAction() }
+                                ),
+                            )
                         }
-                    )
-
-                    AutoCompleteOutlinedTextField(
-                        value = viewState.placeName.orEmpty(),
-                        onValueChange = onPlaceNameChanged,
-                        icon = Icons.Default.Place,
-                        label = stringResource(id = R.string.expense_form_place),
-                        suggestionsInput = viewState.previousPlaceNames,
-                        keyboardOptions = KeyboardOptions(
-                            keyboardType = KeyboardType.Text,
-                            imeAction = ImeAction.Next,
-                            capitalization = KeyboardCapitalization.Words,
-                            autoCorrectEnabled = true,
-                        ),
-                        textFieldModifier = Modifier.testTag(TestTags.FORM_PLACE_INPUT),
-                    )
-
-                    ExpenseFormTextField(
-                        value = viewState.description.orEmpty(),
-                        modifier = Modifier.testTag(TestTags.FORM_DESCRIPTION_INPUT),
-                        onValueChange = onDescriptionChanged,
-                        icon = Icons.AutoMirrored.Default.Message,
-                        label = stringResource(id = R.string.expense_form_description),
-                        singleLine = false,
-                        minLines = 2,
-                        keyboardOptions = KeyboardOptions(
-                            capitalization = KeyboardCapitalization.Sentences,
-                            keyboardType = KeyboardType.Text,
-                            imeAction = ImeAction.Done,
-                            autoCorrectEnabled = true,
-                        )
-                    )
+                    }
                 }
             }
         }
@@ -289,10 +354,8 @@ internal fun ExpenseForm(
         HorizontalDivider()
         Surface(tonalElevation = 3.dp) {
             Button(
-                onClick = {
-                    hasAttemptedSubmit = true
-                    onSubmitButtonClicked()
-                },
+                onClick = submitAction,
+                enabled = !viewState.isSaving,
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -300,17 +363,24 @@ internal fun ExpenseForm(
                     .height(54.dp)
                     .testTag(TestTags.FORM_SUBMIT_BUTTON)
             ) {
-                Icon(
-                    imageVector = Icons.Default.Check,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = stringResource(id = viewState.submitButtonText),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
+                if (viewState.isSaving) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(20.dp),
+                        strokeWidth = 2.dp,
+                    )
+                } else {
+                    Icon(
+                        imageVector = Icons.Default.Check,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(id = viewState.submitButtonText),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
             }
         }
     }
@@ -327,6 +397,7 @@ fun ExpenseFormPreview() {
     val viewState = ExpenseFormViewModel.ViewState(
         title = "Example title",
         price = Price.of("123.45"),
+        priceInput = "123.45",
         chosenCategoryId = null,
         date = ExpenseDate.now(),
         placeName = "Biedronka",

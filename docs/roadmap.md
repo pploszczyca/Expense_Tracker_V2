@@ -67,10 +67,31 @@
 
 ---
 
-## Deferred Stages (Out of Scope — Start Only After Explicit Approval)
+## Stage 4: Form Input Ergonomics (Completed)
 
-### Stage 4: Form Input Ergonomics
-- Natural decimal price input (`.` and `,`, safe `CurrencyFormatter` handling), initial focus on Amount, `KeyboardActions` (`Next` / `Done`), double-submit guard (`isSaving`), optional collapsible Details section / optional title when category is selected.
+- [x] **4.1 Natural decimal `CurrencyFormatter` (`.` / `,`, safe parsing, digit caps)** (~1.5h)
+  - Added `sanitizeInput`, `parseOrNull`, and exception-safe `format` in `CurrencyFormatter`, supporting both `.` and `,` separators, leading dot/zero normalization, and 9-integer / 2-fractional digit caps.
+  - Verify: `CurrencyFormatterTest` (41/41 passed: valid decimals, invalid/empty fallbacks, sanitization, `parseOrNull` edge cases).
+- [x] **4.2 `ExpenseFormViewModel` ergonomics, optional category title, double-submit guard & safe error recovery** (~1.5h)
+  - Added `priceInput`, `isSaving`, `onToggleType()`, `AtomicBoolean` double-submit guard, optional blank title fallback to selected category name with whitespace trimming, and `RouteAction.ShowSaveError` recovery on non-cancellation save errors.
+  - Verify: `ExpenseFormViewModelImplTest` (49/49 Debug + 49/49 Release passed).
+- [x] **4.3 Streamlined `ExpenseForm` UI (`Amount -> Title`, compact type toggle, collapsible `More details`)** (~1.5h)
+  - Extended `ExpenseFormTextField` and `AutoCompleteOutlinedTextField` with `placeholder`, `keyboardActions`, and `focusRequester`; moved `Amount` first with initial focus and `ImeAction.Next` -> `Title` (`ImeAction.Done` submits), replaced wide `Switcher` with single-tap `FORM_TYPE_TOGGLE` chip (`Outgo` default), collapsed `CalendarDialogField` + `Place` + `Description` behind `FORM_DETAILS_TOGGLE` while keeping `Today`/`Yesterday` chips visible (auto-expanded in Edit mode when details exist), and added `isSaving` button progress indicator.
+  - Verify: `ExpenseFormRobot`, `ExpenseLifecycleE2ETest` (7/7 Debug + 7/7 Release), `CategoriesAndStatisticsE2ETest` (2/2 Debug + 2/2 Release).
+- [x] **4.4 Stage 4 E2E journeys for fast entry, toggles, details persistence, and category-as-title** (~1h)
+  - Verify: `quickAddWithCommaDecimalAndKeyboardActions_savesExpenseWithoutTappingSubmit`, `togglingTransactionTypeAndExpandingDetails_persistsIncomeAndPlace` (including clearing Place in Edit mode without collapsing Details), and `selectingCategoryWithBlankTitle_usesCategoryNameAsExpenseTitle` (verified independently via Statistics breakdown).
+
+### Stage 4 Final Verification
+- **Full uncached test suite (`./gradlew test --rerun-tasks --no-parallel --no-configuration-cache --offline`):** 30 JUnit XML suites, **228 tests passed**, 0 failed, 0 errors, 0 skipped:
+  - Unit tests: `common-kotlin` (47), `common-ui` (16 [Debug+Release]), `database` Kotest (8 [Debug+Release]), `domain` (9), `features:expense-form` (98 [Debug+Release]), `features:main` (14 [Debug+Release]), `telemetry` (4), `useCases` (8) = **204**
+  - Real SQLite integration tests (`database` Robolectric): `ExpenseDaoSqliteIntegrationTest` (6 [Debug+Release]) = **6**
+  - E2E Compose + Hilt + Room tests (`app` Robolectric): `ExpenseLifecycleE2ETest` (14 [Debug+Release]) + `CategoriesAndStatisticsE2ETest` (4 [Debug+Release]) = **18**
+- **Build (`./gradlew assembleDebug --no-configuration-cache --offline`):** `app/build/outputs/apk/debug/app-debug.apk` built cleanly (verified Stage 4 classes/symbols in DEX and zero test/robot/JUnit/Robolectric classes packaged).
+- **Independent Verifiers:** `stage-arch-reviewer` (`PASS`), `stage-readability-reviewer` (`PASS`), `stage-qa-unit-tester` (`PASS`), `stage-qa-live-tester` (`PASS`).
+
+---
+
+## Deferred Stages (Out of Scope — Start Only After Explicit Approval)
 
 ### Stage 5: Smart UX Accelerators
 - Smart Auto-fill of category/place from title history, 1-tap Quick Presets, and Save & Add Another action.

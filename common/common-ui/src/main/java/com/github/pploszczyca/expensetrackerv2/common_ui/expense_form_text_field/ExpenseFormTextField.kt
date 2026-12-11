@@ -3,6 +3,7 @@ package com.github.pploszczyca.expensetrackerv2.common_ui.expense_form_text_fiel
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
@@ -38,12 +39,15 @@ fun ExpenseFormTextField(
     singleLine: Boolean = true,
     minLines: Int = 1,
     textStyle: TextStyle = LocalTextStyle.current,
+    placeholder: String? = null,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
+    focusRequester: FocusRequester? = null,
 ) {
-    val focusRequester = remember { FocusRequester() }
+    val resolvedFocusRequester = focusRequester ?: remember { FocusRequester() }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(focusOnLoad) {
         if (focusOnLoad) {
-            focusRequester.requestFocus()
+            resolvedFocusRequester.requestFocus()
         }
     }
 
@@ -51,7 +55,9 @@ fun ExpenseFormTextField(
         value = value.toString(),
         onValueChange = onValueChange,
         label = { Text(label) },
+        placeholder = placeholder?.let { { Text(it) } },
         keyboardOptions = keyboardOptions,
+        keyboardActions = keyboardActions,
         leadingIcon = icon?.let { { Icon(it, contentDescription = null) } },
         enabled = enabled,
         readOnly = readOnly,
@@ -65,7 +71,7 @@ fun ExpenseFormTextField(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 4.dp)
-            .focusRequester(focusRequester),
+            .focusRequester(resolvedFocusRequester),
         colors = colors,
     )
 }

@@ -136,4 +136,59 @@ class ExpenseLifecycleE2ETest {
             assertExpenseCount(title = "Coffee", expectedCount = 3)
         }
     }
+
+    @Test
+    fun quickAddWithCommaDecimalAndKeyboardActions_savesExpenseWithoutTappingSubmit() {
+        composeRule.mainScreen {
+            tapAddExpense()
+        }
+        composeRule.expenseForm {
+            waitUntilVisible()
+            assertTypeIsOutgo()
+            assertPriceFocused()
+            assertDetailsCollapsed()
+            enterPrice("15,50")
+            pressNextOnPrice()
+            assertTitleFocused()
+            enterTitle("Espresso")
+            pressDoneOnTitle()
+        }
+        composeRule.mainScreen {
+            waitUntilVisible()
+            assertExpenseVisible("Espresso")
+            assertWalletBalance("-15.50")
+        }
+    }
+
+    @Test
+    fun togglingTransactionTypeAndExpandingDetails_persistsIncomeAndPlace() {
+        composeRule.mainScreen {
+            tapAddExpense()
+        }
+        composeRule.expenseForm {
+            waitUntilVisible()
+            assertDetailsCollapsed()
+            toggleType()
+            assertTypeIsIncome()
+            enterPrice("200,00")
+            enterTitle("Bonus")
+            expandDetails()
+            assertDetailsExpanded()
+            enterPlace("Office")
+            submit()
+        }
+        composeRule.mainScreen {
+            waitUntilVisible()
+            assertExpenseVisible("Bonus")
+            assertWalletBalance("200.00")
+            tapExpense("Bonus")
+        }
+        composeRule.expenseForm {
+            waitUntilEditModeReady()
+            assertTypeIsIncome()
+            assertDetailsExpanded()
+            enterPlace("")
+            assertDetailsExpanded()
+        }
+    }
 }

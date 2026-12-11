@@ -73,5 +73,11 @@ class MainViewModel @Inject constructor(
 
         val moneyInWalletAmount: Price
             get() = expenseSummary?.total.orZero()
+
+        val totalIncome: Price
+            get() = expenseSummary?.totalIncome.orZero()
+
+        val totalOutgo: Price
+            get() = expenseSummary?.totalOutgo.orZero()
     }
 }

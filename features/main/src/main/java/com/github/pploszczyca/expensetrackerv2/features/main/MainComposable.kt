@@ -61,6 +61,7 @@ fun MainComposable(
             MainContent(
                 innerPadding = innerPadding,
                 mainViewStateFlow = viewModel.viewState,
+                onBalanceCardClick = { viewModel.onEvent(MainEvent.OnStatisticsItemClicked) },
             )
         },
     )

@@ -107,7 +107,13 @@ class ExpenseListViewModel @Inject constructor(
             val expenses: List<Expense>,
             val totalIncome: String,
             val totalOutgo: String,
-        )
+        ) {
+            val hasIncome: Boolean
+                get() = totalIncome.toBigDecimalOrNull()?.signum()?.let { it > 0 } ?: false
+
+            val hasOutgo: Boolean
+                get() = totalOutgo.toBigDecimalOrNull()?.signum()?.let { it > 0 } ?: false
+        }
 
         private companion object {
             fun filterDailyExpenses(

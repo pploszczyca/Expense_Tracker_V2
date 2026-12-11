@@ -1,5 +1,7 @@
 <resources>
     <string name="in_wallet">Current Balance</string>
+    <string name="summary_income">Income</string>
+    <string name="summary_expenses">Expenses</string>
 
     <string name="menu_icon">Menu</string>
     <string name="reset_icon">Reset</string>

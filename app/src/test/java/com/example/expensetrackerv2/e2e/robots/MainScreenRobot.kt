@@ -93,7 +93,8 @@ class MainScreenRobot(composeRule: ComposeTestRule) : ComposeRobot(composeRule) 
 
     fun assertWalletBalance(expected: String) {
         waitUntilAssertionPasses {
-            composeRule.onNodeWithTag(TestTags.MAIN_WALLET_AMOUNT).assertTextEquals(expected)
+            composeRule.onNodeWithTag(TestTags.MAIN_WALLET_AMOUNT, useUnmergedTree = true)
+                .assertTextEquals(expected)
         }
     }
 

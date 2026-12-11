@@ -1,12 +1,13 @@
 package com.github.pploszczyca.expensetrackerv2.features.main.features.list
 
 import android.content.res.Configuration
-import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,11 +16,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -81,9 +84,8 @@ fun ExpensesList(
     }
 
     LazyColumn(
-        Modifier
-            .padding(horizontal = 4.dp)
-            .testTag(TestTags.MAIN_EXPENSE_LIST)
+        contentPadding = PaddingValues(bottom = 24.dp),
+        modifier = Modifier.testTag(TestTags.MAIN_EXPENSE_LIST),
     ) {
         viewState.filteredDailyExpenses.forEach { dailyExpense ->
             stickyHeader {
@@ -91,41 +93,65 @@ fun ExpensesList(
                     Modifier
                         .fillMaxWidth()
                         .background(MaterialTheme.colorScheme.background)
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
                         text = dailyExpense.date,
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
 
                     val semanticColors = ExpenseTrackerTheme.colors
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(
-                            text = "-${dailyExpense.totalOutgo}",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = semanticColors.expense,
-                        )
-                        Text(
-                            text = "+${dailyExpense.totalIncome}",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = semanticColors.income,
-                        )
+                        if (dailyExpense.hasOutgo) {
+                            Text(
+                                text = "-${dailyExpense.totalOutgo}",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = semanticColors.expense,
+                            )
+                        }
+                        if (dailyExpense.hasIncome) {
+                            Text(
+                                text = "+${dailyExpense.totalIncome}",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = semanticColors.income,
+                            )
+                        }
                     }
                 }
             }
 
-            items(
-                items = dailyExpense.expenses,
-                key = { it.id.toString() },
-            ) { expense ->
-                ExpenseCard(
-                    modifier = Modifier.animateContentSize(),
-                    expense = expense,
-                    onEditExpenseButtonClicked = onEditExpenseButtonClicked,
-                )
+            item(key = "day_${dailyExpense.date}") {
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    border = BorderStroke(
+                        width = 1.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f),
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 2.dp),
+                ) {
+                    Column {
+                        dailyExpense.expenses.forEachIndexed { index, expense ->
+                            if (index > 0) {
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(horizontal = 14.dp),
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                                )
+                            }
+                            ExpenseCard(
+                                expense = expense,
+                                onEditExpenseButtonClicked = onEditExpenseButtonClicked,
+                            )
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(6.dp))
             }
         }
     }
@@ -140,7 +166,7 @@ fun ExpensesListPreview() {
             viewState = ExpenseListViewModel.ViewState(
                 dailyExpenses = listOf(
                     ExpenseListViewModel.ViewState.DailyExpense(
-                        date = "2021-01-01",
+                        date = "Today",
                         expenses = listOf(
                             Expense.new(
                                 title = "Expense title",
@@ -163,14 +189,14 @@ fun ExpensesListPreview() {
                                 category = Category.new(
                                     name = "Category name",
                                 ),
-                            )
+                            ),
                         ),
-                        totalIncome = "100",
-                        totalOutgo = "100"
-                    )
-                )
+                        totalIncome = "50.00",
+                        totalOutgo = "50.00",
+                    ),
+                ),
             ),
-            onEditExpenseButtonClicked = {}
+            onEditExpenseButtonClicked = {},
         )
     }
 }

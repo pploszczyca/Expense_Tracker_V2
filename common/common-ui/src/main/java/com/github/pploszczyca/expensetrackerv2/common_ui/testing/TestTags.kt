@@ -37,11 +37,16 @@ object TestTags {
     // Category Settings
     const val CATEGORY_ADD_FAB = "category_add_fab"
     const val CATEGORY_NAME_INPUT = "category_name_input"
+    const val CATEGORY_EMPTY_STATE = "category_empty_state"
+
+    fun categoryEditButton(name: String): String = "category_edit_$name"
+    fun categoryDeleteButton(name: String): String = "category_delete_$name"
 
     // Statistics
     const val STATS_TOTAL_CARD = "stats_total_card"
     const val STATS_OUTGO_CARD = "stats_outgo_card"
     const val STATS_INCOME_CARD = "stats_income_card"
+    const val STATS_PRESET_CUSTOM = "stats_preset_custom"
 
     // Settings
     const val SETTINGS_CATEGORIES_ITEM = "settings_categories_item"

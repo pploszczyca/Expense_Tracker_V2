@@ -1,6 +1,7 @@
 package com.github.pploszczyca.expensetrackerv2.expense_form.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -21,15 +22,14 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Message
-import androidx.compose.material.icons.filled.AttachMoney
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Title
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -111,9 +111,11 @@ internal fun ExpenseForm(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             // 1. Quick Entry Card: Amount + Type Toggle Pill + Title + Category Chips
-            ElevatedCard(
+            Surface(
                 shape = RoundedCornerShape(20.dp),
-                modifier = Modifier.fillMaxWidth()
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(
                     modifier = Modifier.padding(vertical = 10.dp)
@@ -164,7 +166,7 @@ internal fun ExpenseForm(
                         focusOnLoad = viewState.shouldOpenKeyboard,
                         modifier = Modifier.testTag(TestTags.FORM_PRICE_INPUT),
                         onValueChange = onPriceChanged,
-                        icon = Icons.Default.AttachMoney,
+                        icon = Icons.Default.Payments,
                         label = stringResource(id = R.string.expense_form_price),
                         isError = isPriceInvalid,
                         supportingText = if (isPriceInvalid) stringResource(id = R.string.expense_form_price_error) else null,
@@ -253,9 +255,11 @@ internal fun ExpenseForm(
                 (viewState.date != todayDate && viewState.date != yesterdayDate)
             var isDetailsExpanded by rememberSaveable { mutableStateOf(hasInitialDetails) }
 
-            ElevatedCard(
+            Surface(
                 shape = RoundedCornerShape(20.dp),
-                modifier = Modifier.fillMaxWidth()
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(
                     modifier = Modifier.padding(vertical = 8.dp)

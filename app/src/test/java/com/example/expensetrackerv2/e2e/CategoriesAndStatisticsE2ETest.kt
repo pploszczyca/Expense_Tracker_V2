@@ -43,6 +43,7 @@ class CategoriesAndStatisticsE2ETest {
         }
         composeRule.categorySettings {
             waitUntilVisible()
+            assertEmptyStateVisible()
             addCategory("Food")
             assertCategoryVisible("Food")
             navigateBack()
@@ -136,6 +137,34 @@ class CategoriesAndStatisticsE2ETest {
             waitUntilVisible()
             assertThemeModeSelected(AppThemeMode.DARK)
             assertPaletteSelected(AppColorPalette.FINTECH_SLATE)
+        }
+    }
+
+    @Test
+    fun editingCategory_updatesCategoryNameInDatabase() {
+        composeRule.mainScreen {
+            openSettings()
+        }
+        composeRule.settings {
+            waitUntilVisible()
+            openCategories()
+        }
+        composeRule.categorySettings {
+            waitUntilVisible()
+            assertEmptyStateVisible()
+            addCategory("Food")
+            renameCategory(oldName = "Food", newName = "Dining")
+            assertCategoryVisible("Dining")
+            assertCategoryNotPresent("Food")
+            navigateBack()
+        }
+        composeRule.settings {
+            waitUntilVisible()
+            openCategories()
+        }
+        composeRule.categorySettings {
+            waitUntilVisible()
+            assertCategoryVisible("Dining")
         }
     }
 }

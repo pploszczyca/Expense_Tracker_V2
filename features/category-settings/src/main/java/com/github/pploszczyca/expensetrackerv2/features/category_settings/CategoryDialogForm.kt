@@ -12,6 +12,7 @@ import com.github.pploszczyca.expensetrackerv2.common_ui.testing.TestTags
 @Composable
 fun CategoryDialogForm(
     isDialogVisible: Boolean,
+    title: String,
     categoryName: String,
     confirmButtonText: String,
     onNameChange: (String) -> Unit,
@@ -20,7 +21,7 @@ fun CategoryDialogForm(
 ) {
     Dialog(
         isDialogVisible = isDialogVisible,
-        title = stringResource(id = R.string.type_of_expense_form_title),
+        title = title,
         text = {
             ExpenseFormTextField(
                 value = categoryName,

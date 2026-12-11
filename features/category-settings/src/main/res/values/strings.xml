@@ -1,13 +1,19 @@
 <resources>
     <string name="add">Add</string>
+    <string name="save">Save</string>
     <string name="update">Update</string>
-    <string name="type_of_expense_form_title">Categories Form</string>
+    <string name="edit">Edit</string>
+    <string name="type_of_expense_form_title">New category</string>
+    <string name="edit_category_form_title">Edit category</string>
     <string name="name">Name</string>
 
     <string name="delete_type_of_expense_title">Delete Category</string>
     <string name="delete_type_of_expense_question">Do you want to delete this category?</string>
 
     <string name="delete">Delete</string>
-    <string name="drawer_type_of_expense_settings">Categories Settings</string>
+    <string name="drawer_type_of_expense_settings">Categories</string>
     <string name="add_icon">Add</string>
+
+    <string name="empty_categories_title">No categories yet</string>
+    <string name="empty_categories_subtitle">Tap + to organize your spending and speed up entry.</string>
 </resources>

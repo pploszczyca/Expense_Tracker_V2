@@ -60,8 +60,12 @@ class CategorySettingsViewModel @Inject constructor(
                 }
 
                 is CategorySettingsEvent.DialogFormSubmit -> {
-                    insertOrUpdate(makeCategoryFromState())
-                    onEvent(CategorySettingsEvent.CloseFormDialog)
+                    val trimmedName = _name.value.trim()
+                    if (trimmedName.isNotEmpty()) {
+                        _name.value = trimmedName
+                        insertOrUpdate(makeCategoryFromState())
+                        onEvent(CategorySettingsEvent.CloseFormDialog)
+                    }
                 }
 
                 is CategorySettingsEvent.DeleteDialogSubmit -> {

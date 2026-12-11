@@ -60,4 +60,7 @@ dependencies {
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.android.compiler)
+
+    testImplementation(project(":common:common-test"))
+    testImplementation(libs.mockk)
 }

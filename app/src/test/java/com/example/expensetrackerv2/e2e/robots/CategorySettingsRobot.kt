@@ -27,13 +27,36 @@ class CategorySettingsRobot(composeRule: ComposeTestRule) : ComposeRobot(compose
         waitForText(name)
     }
 
+    fun renameCategory(oldName: String, newName: String) {
+        val editTag = TestTags.categoryEditButton(oldName)
+        waitForTag(editTag)
+        composeRule.onNodeWithTag(editTag).performClick()
+        waitForTag(TestTags.CATEGORY_NAME_INPUT)
+        composeRule.onNodeWithText("Save").assertIsDisplayed()
+        composeRule.onNodeWithTag(TestTags.CATEGORY_NAME_INPUT).performTextReplacement(newName)
+        confirmDialog()
+        waitForText(newName)
+    }
+
     fun navigateBack() {
         tapBack()
+    }
+
+    fun assertEmptyStateVisible() {
+        waitUntilAssertionPasses {
+            composeRule.onNodeWithTag(TestTags.CATEGORY_EMPTY_STATE).assertIsDisplayed()
+        }
     }
 
     fun assertCategoryVisible(name: String) {
         waitUntilAssertionPasses {
             composeRule.onNodeWithText(name).assertIsDisplayed()
+        }
+    }
+
+    fun assertCategoryNotPresent(name: String) {
+        waitUntilAssertionPasses {
+            composeRule.onNodeWithText(name).assertDoesNotExist()
         }
     }
 }

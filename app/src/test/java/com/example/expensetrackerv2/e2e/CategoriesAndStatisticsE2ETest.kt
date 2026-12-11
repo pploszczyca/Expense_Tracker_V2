@@ -5,7 +5,10 @@ import com.example.expensetrackerv2.MainActivity
 import com.example.expensetrackerv2.e2e.robots.categorySettings
 import com.example.expensetrackerv2.e2e.robots.expenseForm
 import com.example.expensetrackerv2.e2e.robots.mainScreen
+import com.example.expensetrackerv2.e2e.robots.settings
 import com.example.expensetrackerv2.e2e.robots.statistics
+import com.github.pploszczyca.expensetrackerv2.common_ui.theme.AppColorPalette
+import com.github.pploszczyca.expensetrackerv2.common_ui.theme.AppThemeMode
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
@@ -32,12 +35,20 @@ class CategoriesAndStatisticsE2ETest {
     @Test
     fun createCategory_assignToExpense_andVerifyOnMainAndStatistics() {
         composeRule.mainScreen {
+            openSettings()
+        }
+        composeRule.settings {
+            waitUntilVisible()
             openCategories()
         }
         composeRule.categorySettings {
             waitUntilVisible()
             addCategory("Food")
             assertCategoryVisible("Food")
+            navigateBack()
+        }
+        composeRule.settings {
+            waitUntilVisible()
             navigateBack()
         }
         composeRule.mainScreen {
@@ -61,11 +72,19 @@ class CategoriesAndStatisticsE2ETest {
     @Test
     fun selectingCategoryWithBlankTitle_usesCategoryNameAsExpenseTitle() {
         composeRule.mainScreen {
+            openSettings()
+        }
+        composeRule.settings {
+            waitUntilVisible()
             openCategories()
         }
         composeRule.categorySettings {
             waitUntilVisible()
             addCategory("Food")
+            navigateBack()
+        }
+        composeRule.settings {
+            waitUntilVisible()
             navigateBack()
         }
         composeRule.mainScreen {
@@ -89,6 +108,34 @@ class CategoriesAndStatisticsE2ETest {
             waitUntilVisible()
             assertOutgoContains("25.50")
             assertCategoryBreakdown(categoryName = "Food", amountWithPercentage = "25.50 (100%)")
+        }
+    }
+
+    @Test
+    fun changingThemeModeAndPaletteInSettings_persistsAcrossNavigation() {
+        composeRule.mainScreen {
+            openSettings()
+        }
+        composeRule.settings {
+            waitUntilVisible()
+            assertThemeModeSelected(AppThemeMode.SYSTEM)
+            assertPaletteSelected(AppColorPalette.WARM_PAPER)
+
+            selectThemeMode(AppThemeMode.DARK)
+            selectPalette(AppColorPalette.FINTECH_SLATE)
+
+            assertThemeModeSelected(AppThemeMode.DARK)
+            assertPaletteSelected(AppColorPalette.FINTECH_SLATE)
+            navigateBack()
+        }
+        composeRule.mainScreen {
+            waitUntilVisible()
+            openSettings()
+        }
+        composeRule.settings {
+            waitUntilVisible()
+            assertThemeModeSelected(AppThemeMode.DARK)
+            assertPaletteSelected(AppColorPalette.FINTECH_SLATE)
         }
     }
 }

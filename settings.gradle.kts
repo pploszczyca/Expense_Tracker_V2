@@ -10,6 +10,7 @@ listOf(
     ":features:category-settings",
     ":features:expense-statistics",
     ":features:expense-form",
+    ":features:settings",
     ":navigation:navigation-contract",
     ":navigation",
 ).forEach {

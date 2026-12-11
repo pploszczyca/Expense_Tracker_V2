@@ -33,8 +33,7 @@ import androidx.compose.ui.unit.dp
 import com.github.pploszczyca.expensetrackerv2.common_ui.bar.TopAppBarWithBack
 import com.github.pploszczyca.expensetrackerv2.common_ui.calendar_field.CalendarDialogField
 import com.github.pploszczyca.expensetrackerv2.common_ui.testing.TestTags
-import com.github.pploszczyca.expensetrackerv2.common_ui.theme.ExpenseColor
-import com.github.pploszczyca.expensetrackerv2.common_ui.theme.IncomeColor
+import com.github.pploszczyca.expensetrackerv2.common_ui.theme.ExpenseTrackerTheme
 import com.github.pploszczyca.expensetrackerv2.domain.Expense
 import com.github.pploszczyca.expensetrackerv2.domain.Price
 import com.github.pploszczyca.expensetrackerv2.domain.sumOf
@@ -156,11 +155,12 @@ fun ExpensesStatistics(
                     modifier = Modifier.testTag(TestTags.STATS_TOTAL_CARD),
                 )
 
+                val semanticColors = ExpenseTrackerTheme.colors
                 Row(modifier = Modifier.fillMaxWidth()) {
                     StatisticsCard(
                         title = stringResource(id = R.string.total_expenses),
                         number = totalOutgoPrice.toString(),
-                        color = ExpenseColor,
+                        color = semanticColors.expense,
                         modifier = Modifier
                             .weight(1f)
                             .testTag(TestTags.STATS_OUTGO_CARD),
@@ -169,7 +169,7 @@ fun ExpensesStatistics(
                     StatisticsCard(
                         title = stringResource(id = R.string.total_incomes),
                         number = filteredExpenses.totalIncome.toString(),
-                        color = IncomeColor,
+                        color = semanticColors.income,
                         modifier = Modifier
                             .weight(1f)
                             .testTag(TestTags.STATS_INCOME_CARD),
@@ -223,6 +223,7 @@ private data class CategoryStatItem(
 @Composable
 private fun CategoryBreakdownCard(item: CategoryStatItem) {
     val percentage = (item.fraction * 100).toInt()
+    val expenseColor = ExpenseTrackerTheme.colors.expense
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -243,7 +244,7 @@ private fun CategoryBreakdownCard(item: CategoryStatItem) {
                     text = "${item.amount} ($percentage%)",
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.SemiBold,
-                    color = ExpenseColor,
+                    color = expenseColor,
                 )
             }
             Spacer(modifier = Modifier.height(8.dp))
@@ -253,7 +254,7 @@ private fun CategoryBreakdownCard(item: CategoryStatItem) {
                     .fillMaxWidth()
                     .height(8.dp)
                     .clip(RoundedCornerShape(4.dp)),
-                color = ExpenseColor,
+                color = expenseColor,
             )
         }
     }

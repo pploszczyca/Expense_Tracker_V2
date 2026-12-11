@@ -1,6 +1,7 @@
 package com.github.pploszczyca.expensetrackerv2.expense_form.ui
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
@@ -57,7 +58,11 @@ fun ExpenseFormEntry(
         },
         snackbarHost = { SnackbarHost(hostState = snackBarHostState) }
     ) {
-        Box(modifier = Modifier.padding(it)) {
+        Box(
+            modifier = Modifier
+                .padding(it)
+                .consumeWindowInsets(it),
+        ) {
             when (viewState.isLoading) {
                 true -> ProgressIndicator()
                 false -> {

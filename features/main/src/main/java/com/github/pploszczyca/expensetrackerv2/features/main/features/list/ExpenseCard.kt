@@ -32,9 +32,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.github.pploszczyca.expensetrackerv2.common_ui.testing.TestTags
-import com.github.pploszczyca.expensetrackerv2.common_ui.theme.ExpenseColor
+import com.github.pploszczyca.expensetrackerv2.common_ui.theme.ExpenseTrackerTheme
 import com.github.pploszczyca.expensetrackerv2.common_ui.theme.ExpenseTrackerV2Theme
-import com.github.pploszczyca.expensetrackerv2.common_ui.theme.IncomeColor
 import com.github.pploszczyca.expensetrackerv2.domain.Category
 import com.github.pploszczyca.expensetrackerv2.domain.Expense
 import com.github.pploszczyca.expensetrackerv2.domain.ExpenseDate
@@ -77,11 +76,16 @@ fun ExpenseCard(
                     Expense.Type.Income -> "+${expense.price}"
                     Expense.Type.Outgo -> "${expense.signedPrice}"
                 }
+                val semanticColors = ExpenseTrackerTheme.colors
                 Text(
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     text = formattedPrice,
-                    color = if (expense.type == Expense.Type.Outgo) ExpenseColor else IncomeColor
+                    color = if (expense.type == Expense.Type.Outgo) {
+                        semanticColors.expense
+                    } else {
+                        semanticColors.income
+                    },
                 )
             }
 

@@ -9,12 +9,11 @@ object TestTags {
     // Main
     const val MAIN_ADD_EXPENSE_FAB = "main_add_expense_fab"
     const val MAIN_WALLET_AMOUNT = "main_wallet_amount"
-    const val MAIN_MENU_BUTTON = "main_menu_button"
     const val MAIN_SEARCH_BUTTON = "main_search_button"
+    const val MAIN_STATISTICS_BUTTON = "main_statistics_button"
+    const val MAIN_SETTINGS_BUTTON = "main_settings_button"
     const val MAIN_SEARCH_INPUT = "main_search_input"
     const val MAIN_SEARCH_CLOSE_BUTTON = "main_search_close_button"
-    const val MAIN_DRAWER_STATISTICS = "main_drawer_statistics"
-    const val MAIN_DRAWER_CATEGORIES = "main_drawer_categories"
     const val MAIN_EMPTY_STATE = "main_empty_state"
     const val MAIN_EXPENSE_LIST = "main_expense_list"
 
@@ -43,4 +42,10 @@ object TestTags {
     const val STATS_TOTAL_CARD = "stats_total_card"
     const val STATS_OUTGO_CARD = "stats_outgo_card"
     const val STATS_INCOME_CARD = "stats_income_card"
+
+    // Settings
+    const val SETTINGS_CATEGORIES_ITEM = "settings_categories_item"
+
+    fun settingsThemeMode(mode: String): String = "settings_theme_mode_$mode"
+    fun settingsPalette(palette: String): String = "settings_palette_$palette"
 }

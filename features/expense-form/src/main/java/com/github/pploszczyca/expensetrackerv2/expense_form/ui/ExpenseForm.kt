@@ -59,8 +59,7 @@ import com.github.pploszczyca.expensetrackerv2.common_ui.auto_complite_text_fiel
 import com.github.pploszczyca.expensetrackerv2.common_ui.calendar_field.CalendarDialogField
 import com.github.pploszczyca.expensetrackerv2.common_ui.expense_form_text_field.ExpenseFormTextField
 import com.github.pploszczyca.expensetrackerv2.common_ui.testing.TestTags
-import com.github.pploszczyca.expensetrackerv2.common_ui.theme.ExpenseColor
-import com.github.pploszczyca.expensetrackerv2.common_ui.theme.IncomeColor
+import com.github.pploszczyca.expensetrackerv2.common_ui.theme.ExpenseTrackerTheme
 import com.github.pploszczyca.expensetrackerv2.domain.Expense
 import com.github.pploszczyca.expensetrackerv2.domain.ExpenseDate
 import com.github.pploszczyca.expensetrackerv2.domain.Id
@@ -96,7 +95,8 @@ internal fun ExpenseForm(
 
     val todayDate = remember { ExpenseDate.now() }
     val yesterdayDate = remember { ExpenseDate.of(LocalDate.now().minusDays(1)) }
-    val amountColor = if (viewState.type == Expense.Type.Outgo) ExpenseColor else IncomeColor
+    val semanticColors = ExpenseTrackerTheme.colors
+    val amountColor = if (viewState.type == Expense.Type.Outgo) semanticColors.expense else semanticColors.income
 
     Column(
         modifier = Modifier
@@ -144,16 +144,16 @@ internal fun ExpenseForm(
                                 )
                             },
                             colors = FilterChipDefaults.filterChipColors(
-                                containerColor = ExpenseColor.copy(alpha = 0.14f),
-                                labelColor = MaterialTheme.colorScheme.onSurface,
-                                selectedContainerColor = IncomeColor.copy(alpha = 0.22f),
-                                selectedLabelColor = MaterialTheme.colorScheme.onSurface,
+                                containerColor = semanticColors.expenseContainer,
+                                labelColor = semanticColors.onExpenseContainer,
+                                selectedContainerColor = semanticColors.incomeContainer,
+                                selectedLabelColor = semanticColors.onIncomeContainer,
                             ),
                             border = FilterChipDefaults.filterChipBorder(
                                 enabled = true,
                                 selected = isIncome,
-                                borderColor = ExpenseColor.copy(alpha = 0.45f),
-                                selectedBorderColor = IncomeColor.copy(alpha = 0.65f),
+                                borderColor = semanticColors.expense.copy(alpha = 0.45f),
+                                selectedBorderColor = semanticColors.income.copy(alpha = 0.65f),
                             ),
                         )
                     }

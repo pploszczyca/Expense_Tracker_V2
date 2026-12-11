@@ -5,4 +5,5 @@ sealed class Routes(val route: String) {
     data object ExpenseForm : Routes("expenseForm/")
     data object ExpenseStatistics : Routes("expenseStatistics/")
     data object CategorySettings : Routes("categorySettings/")
+    data object Settings : Routes("settings/")
 }

@@ -40,4 +40,9 @@ internal class NavigationRouterImpl(
         Timber.i("Navigating to category settings")
         navController.navigate(Routes.CategorySettings.route)
     }
+
+    override suspend fun goToSettings() = withContext(dispatcherProvider.main) {
+        Timber.i("Navigating to settings")
+        navController.navigate(Routes.Settings.route)
+    }
 }

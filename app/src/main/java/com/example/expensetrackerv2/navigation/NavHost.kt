@@ -12,6 +12,7 @@ import com.github.pploszczyca.expensetrackerv2.expense_form.view_model.ExpenseFo
 import com.github.pploszczyca.expensetrackerv2.expense_statistics.ui.ExpensesStatistics
 import com.github.pploszczyca.expensetrackerv2.features.category_settings.CategorySettings
 import com.github.pploszczyca.expensetrackerv2.features.main.MainComposable
+import com.github.pploszczyca.expensetrackerv2.features.settings.SettingsScreen
 
 @Composable
 fun NavHostComposable(
@@ -39,6 +40,9 @@ fun NavHostComposable(
         }
         composable(Routes.CategorySettings.route) {
             CategorySettings(viewModel = hiltViewModel())
+        }
+        composable(Routes.Settings.route) {
+            SettingsScreen(viewModel = hiltViewModel())
         }
     }
 }

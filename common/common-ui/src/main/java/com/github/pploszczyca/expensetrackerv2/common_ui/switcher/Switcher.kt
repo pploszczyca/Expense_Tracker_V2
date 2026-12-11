@@ -16,8 +16,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.github.pploszczyca.expensetrackerv2.common_ui.theme.ExpenseColor
-import com.github.pploszczyca.expensetrackerv2.common_ui.theme.IncomeColor
+import com.github.pploszczyca.expensetrackerv2.common_ui.theme.ExpenseTrackerTheme
+import com.github.pploszczyca.expensetrackerv2.common_ui.theme.ExpenseTrackerV2Theme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -43,6 +43,7 @@ fun Switcher(
                 modifier = Modifier.padding(bottom = 6.dp)
             )
         }
+        val semanticColors = ExpenseTrackerTheme.colors
         SingleChoiceSegmentedButtonRow(
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -52,9 +53,9 @@ fun Switcher(
                 modifier = offTestTag?.let { Modifier.testTag(it) } ?: Modifier,
                 shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
                 colors = SegmentedButtonDefaults.colors(
-                    activeContainerColor = ExpenseColor.copy(alpha = 0.18f),
-                    activeContentColor = ExpenseColor,
-                    activeBorderColor = ExpenseColor,
+                    activeContainerColor = semanticColors.expenseContainer,
+                    activeContentColor = semanticColors.onExpenseContainer,
+                    activeBorderColor = semanticColors.expense,
                 ),
             ) {
                 Text(text = offText, style = MaterialTheme.typography.titleSmall)
@@ -65,9 +66,9 @@ fun Switcher(
                 modifier = onTestTag?.let { Modifier.testTag(it) } ?: Modifier,
                 shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
                 colors = SegmentedButtonDefaults.colors(
-                    activeContainerColor = IncomeColor.copy(alpha = 0.18f),
-                    activeContentColor = IncomeColor,
-                    activeBorderColor = IncomeColor,
+                    activeContainerColor = semanticColors.incomeContainer,
+                    activeContentColor = semanticColors.onIncomeContainer,
+                    activeBorderColor = semanticColors.income,
                 ),
             ) {
                 Text(text = onText, style = MaterialTheme.typography.titleSmall)
@@ -86,7 +87,7 @@ sealed interface SwitchValue {
 @Preview(name = "Dark Mode", uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 fun SwitcherOnPreview() {
-    MaterialTheme {
+    ExpenseTrackerV2Theme {
         Switcher(
             value = SwitchValue.On,
             onText = "On",
@@ -100,7 +101,7 @@ fun SwitcherOnPreview() {
 @Preview(name = "Dark Mode", uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 fun SwitcherOffPreview() {
-    MaterialTheme {
+    ExpenseTrackerV2Theme {
         Switcher(
             value = SwitchValue.Off,
             onText = "On",

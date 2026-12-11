@@ -1,8 +1,9 @@
 package com.github.pploszczyca.expensetrackerv2.features.main.features.bottom_bar
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -15,28 +16,40 @@ import com.github.pploszczyca.expensetrackerv2.features.main.R
 
 @Composable
 fun BottomBarContent(
-    viewModel: MainBottomBarViewModel,
+    onSearchClick: () -> Unit,
+    onStatisticsClick: () -> Unit,
+    onSettingsClick: () -> Unit,
     floatingActionButton: @Composable (() -> Unit)? = null,
 ) {
     BottomAppBar(
         actions = {
             IconButton(
-                onClick = { viewModel.onEvent(MainBottomBarEvent.MenuButtonClick) },
-                modifier = Modifier.testTag(TestTags.MAIN_MENU_BUTTON),
-            ) {
-                Icon(
-                    Icons.Filled.Menu,
-                    contentDescription = stringResource(id = R.string.menu_icon)
-                )
-            }
-
-            IconButton(
-                onClick = { viewModel.onEvent(MainBottomBarEvent.SearchButtonClick) },
+                onClick = onSearchClick,
                 modifier = Modifier.testTag(TestTags.MAIN_SEARCH_BUTTON),
             ) {
                 Icon(
                     Icons.Filled.Search,
-                    contentDescription = stringResource(id = R.string.search_icon)
+                    contentDescription = stringResource(id = R.string.search_icon),
+                )
+            }
+
+            IconButton(
+                onClick = onStatisticsClick,
+                modifier = Modifier.testTag(TestTags.MAIN_STATISTICS_BUTTON),
+            ) {
+                Icon(
+                    Icons.Filled.BarChart,
+                    contentDescription = stringResource(id = R.string.expense_statistics_app_bar_title),
+                )
+            }
+
+            IconButton(
+                onClick = onSettingsClick,
+                modifier = Modifier.testTag(TestTags.MAIN_SETTINGS_BUTTON),
+            ) {
+                Icon(
+                    Icons.Filled.Settings,
+                    contentDescription = stringResource(id = R.string.settings_icon),
                 )
             }
         },

@@ -31,9 +31,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.github.pploszczyca.expensetrackerv2.common_ui.testing.TestTags
-import com.github.pploszczyca.expensetrackerv2.common_ui.theme.ExpenseColor
+import com.github.pploszczyca.expensetrackerv2.common_ui.theme.ExpenseTrackerTheme
 import com.github.pploszczyca.expensetrackerv2.common_ui.theme.ExpenseTrackerV2Theme
-import com.github.pploszczyca.expensetrackerv2.common_ui.theme.IncomeColor
 import com.github.pploszczyca.expensetrackerv2.domain.Category
 import com.github.pploszczyca.expensetrackerv2.domain.Expense
 import com.github.pploszczyca.expensetrackerv2.domain.ExpenseDate
@@ -102,16 +101,17 @@ fun ExpensesList(
                         fontWeight = FontWeight.SemiBold,
                     )
 
+                    val semanticColors = ExpenseTrackerTheme.colors
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(
                             text = "-${dailyExpense.totalOutgo}",
                             style = MaterialTheme.typography.labelLarge,
-                            color = ExpenseColor
+                            color = semanticColors.expense,
                         )
                         Text(
                             text = "+${dailyExpense.totalIncome}",
                             style = MaterialTheme.typography.labelLarge,
-                            color = IncomeColor,
+                            color = semanticColors.income,
                         )
                     }
                 }

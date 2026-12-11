@@ -83,6 +83,7 @@ dependencies {
     implementation(project(":features:expense-form"))
     implementation(project(":features:expense-statistics"))
     implementation(project(":features:category-settings"))
+    implementation(project(":features:settings"))
 
     implementation(libs.appcompat)
     implementation(platform(libs.compose.bom))

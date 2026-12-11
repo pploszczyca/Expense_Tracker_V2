@@ -1,6 +1,5 @@
 package com.example.expensetrackerv2.e2e.robots
 
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -10,7 +9,6 @@ import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import com.github.pploszczyca.expensetrackerv2.common_ui.testing.TestTags
 
@@ -77,12 +75,14 @@ class MainScreenRobot(composeRule: ComposeTestRule) : ComposeRobot(composeRule) 
         composeRule.onNodeWithTag(TestTags.MAIN_SEARCH_CLOSE_BUTTON).performClick()
     }
 
-    fun openCategories() {
-        openDrawerAndClick(TestTags.MAIN_DRAWER_CATEGORIES)
+    fun openStatistics() {
+        waitForTag(TestTags.MAIN_STATISTICS_BUTTON)
+        composeRule.onNodeWithTag(TestTags.MAIN_STATISTICS_BUTTON).performClick()
     }
 
-    fun openStatistics() {
-        openDrawerAndClick(TestTags.MAIN_DRAWER_STATISTICS)
+    fun openSettings() {
+        waitForTag(TestTags.MAIN_SETTINGS_BUTTON)
+        composeRule.onNodeWithTag(TestTags.MAIN_SETTINGS_BUTTON).performClick()
     }
 
     fun assertEmptyStateVisible() {
@@ -121,19 +121,5 @@ class MainScreenRobot(composeRule: ComposeTestRule) : ComposeRobot(composeRule) 
             composeRule.onNodeWithTag(TestTags.expenseCard(title))
                 .assert(hasText(categoryName, substring = true))
         }
-    }
-
-    private fun openDrawerAndClick(drawerItemTag: String) {
-        waitForTag(TestTags.MAIN_MENU_BUTTON)
-        composeRule.onNodeWithTag(TestTags.MAIN_MENU_BUTTON).performClick()
-        // Wait until the drawer slide-in animation moves the item onto the viewport before clicking.
-        composeRule.waitUntil(DEFAULT_TIMEOUT_MS) {
-            composeRule.onAllNodesWithTag(drawerItemTag)
-                .fetchSemanticsNodes()
-                .firstOrNull()
-                ?.let { it.positionInRoot.x >= 0f } == true
-        }
-        composeRule.waitForIdle()
-        composeRule.onNodeWithTag(drawerItemTag).performSemanticsAction(SemanticsActions.OnClick)
     }
 }

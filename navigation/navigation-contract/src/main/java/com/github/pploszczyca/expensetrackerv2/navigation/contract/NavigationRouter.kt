@@ -9,4 +9,5 @@ interface NavigationRouter {
     suspend fun goToExpenseForm()
     suspend fun goToExpenseStatistics()
     suspend fun goToCategorySettings()
+    suspend fun goToSettings()
 }

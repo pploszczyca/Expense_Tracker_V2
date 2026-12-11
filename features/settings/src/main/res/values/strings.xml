@@ -1,0 +1,20 @@
+<resources>
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_general">Organization</string>
+    <string name="settings_categories_title">Categories</string>
+    <string name="settings_categories_subtitle">Create, rename, or remove expense categories</string>
+
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_theme_mode_label">Theme</string>
+    <string name="settings_theme_mode_system">System</string>
+    <string name="settings_theme_mode_light">Light</string>
+    <string name="settings_theme_mode_dark">Dark</string>
+
+    <string name="settings_palette_label">Color palette</string>
+    <string name="settings_palette_warm_paper_title">Warm Paper</string>
+    <string name="settings_palette_warm_paper_subtitle">Soft paper tones, deep navy accent</string>
+    <string name="settings_palette_fintech_slate_title">Fintech Slate</string>
+    <string name="settings_palette_fintech_slate_subtitle">Crisp slate surfaces, deep teal accent</string>
+    <string name="settings_palette_dynamic_title">Material You</string>
+    <string name="settings_palette_dynamic_subtitle">Adapts to your phone wallpaper</string>
+</resources>

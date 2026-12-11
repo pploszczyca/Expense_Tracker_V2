@@ -15,7 +15,7 @@ kotlin {
 
 
 android {
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         minSdk = 26
@@ -49,6 +49,7 @@ dependencies {
 
     implementation(libs.androidx.core)
     implementation(libs.lifecycle.viewmodel.ktx)
+    implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui.tooling.preview)
     implementation(libs.material.icons.extended)
 
@@ -57,7 +58,6 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
 
     implementation(libs.hilt.android)
-    implementation(libs.hilt.navigation.compose)
     ksp(libs.hilt.android.compiler)
 
     implementation(libs.timber)

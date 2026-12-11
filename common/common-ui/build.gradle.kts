@@ -11,7 +11,7 @@ kotlin {
 }
 
 android {
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         minSdk = 26
@@ -39,6 +39,7 @@ android {
 dependencies {
     implementation(project(":common:common-kotlin"))
 
+    implementation(platform(libs.compose.bom))
     implementation(libs.material3)
     implementation(libs.compose.ui.tooling.preview)
     implementation(libs.material.icons.extended)

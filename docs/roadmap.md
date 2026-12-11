@@ -48,13 +48,26 @@
 
 ---
 
-## Deferred Stages (Out of Scope — Start Only After Explicit Approval)
+## Stage 3: E2E Test Refactoring — Robot Pattern (Completed)
 
-### Stage 3: E2E Test Refactoring — Robot Pattern
-- [ ] **3.1 Screen-specific UI Test Robots** (~1.5h)
-  - Extract dedicated Robot classes (`MainScreenRobot`, `ExpenseFormRobot`, `CategorySettingsRobot`, `StatisticsRobot`) encapsulating all Compose UI interactions (clicks, text entry, drawer navigation, waits) and screen-level assertions, keeping `TestTags` encapsulated inside the Robots.
-- [ ] **3.2 Refactor E2E suites to human-readable Robot DSL** (~1h)
-  - Rewrite `ExpenseLifecycleE2ETest` and `CategoriesAndStatisticsE2ETest` using fluent Robot calls so each test reads cleanly as a concise user journey without raw Compose `onNodeWithTag` / `performClick` boilerplate.
+- [x] **3.1 Screen-specific UI Test Robots** (~1.5h)
+  - Extract dedicated Robot classes (`MainScreenRobot`, `ExpenseFormRobot`, `CategorySettingsRobot`, `StatisticsRobot`) plus shared `@RobotDsl` base `ComposeRobot` under `app/src/test/java/com/example/expensetrackerv2/e2e/robots/` encapsulating all Compose UI interactions (clicks, text entry, drawer navigation, waits) and screen-level assertions, keeping `TestTags` encapsulated per screen inside the Robots.
+  - Verify: `ComposeRobot`, `MainScreenRobot`, `ExpenseFormRobot`, `CategorySettingsRobot`, and `StatisticsRobot` compile cleanly and keep screen-specific `TestTags` encapsulated per Robot (`MainScreenRobot.addExpense` delegates form entry to `ExpenseFormRobot`).
+- [x] **3.2 Refactor E2E suites to human-readable Robot DSL** (~1h)
+  - Rewrite `ExpenseLifecycleE2ETest` and `CategoriesAndStatisticsE2ETest` using fluent Robot DSL calls (`mainScreen`, `expenseForm`, `categorySettings`, `statistics`) so each test reads cleanly as a concise user journey without raw Compose `onNodeWithTag` / `performClick` / `waitUntil` boilerplate or `TestTags` imports, and trim `E2ETestHarness.kt` to lifecycle rules only (`TestTelemetryInitializer`, `TestDatabaseRule`).
+  - Verify: `ExpenseLifecycleE2ETest` (5/5 Debug + 5/5 Release) & `CategoriesAndStatisticsE2ETest` (1/1 Debug + 1/1 Release) pass with 0 `TestTags` references and 0 raw Compose node/action calls in the E2E test classes.
+
+### Stage 3 Final Verification
+- **Full uncached test suite (`./gradlew test --rerun-tasks --offline`):** 30 JUnit XML suites, **149 tests passed**, 0 failed, 0 errors, 0 skipped:
+  - Unit tests: `common-kotlin` (12), `common-ui` (16 [Debug+Release]), `database` Kotest (8 [Debug+Release]), `domain` (9), `features:expense-form` (60 [Debug+Release]), `features:main` (14 [Debug+Release]), `telemetry` (4), `useCases` (8) = **131**
+  - Real SQLite integration tests (`database` Robolectric): `ExpenseDaoSqliteIntegrationTest` (6 [Debug+Release]) = **6**
+  - E2E Compose + Hilt + Room tests (`app` Robolectric): `ExpenseLifecycleE2ETest` (10 [Debug+Release]) + `CategoriesAndStatisticsE2ETest` (2 [Debug+Release]) = **12**
+- **Build (`./gradlew assembleDebug --offline`):** `app/build/outputs/apk/debug/app-debug.apk` built cleanly (zero test/robot/JUnit/Robolectric classes in APK DEX; zero `src/main` modifications).
+- **Independent Verifiers:** `stage-arch-reviewer` (`PASS`), `stage-readability-reviewer` (`PASS`), `stage-qa-unit-tester` (`PASS`), `stage-qa-live-tester` (`PASS`).
+
+---
+
+## Deferred Stages (Out of Scope — Start Only After Explicit Approval)
 
 ### Stage 4: Form Input Ergonomics
 - Natural decimal price input (`.` and `,`, safe `CurrencyFormatter` handling), initial focus on Amount, `KeyboardActions` (`Next` / `Done`), double-submit guard (`isSaving`), optional collapsible Details section / optional title when category is selected.

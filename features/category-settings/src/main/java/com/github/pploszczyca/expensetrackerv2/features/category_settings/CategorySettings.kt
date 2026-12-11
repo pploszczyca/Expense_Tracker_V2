@@ -117,6 +117,7 @@ fun CategorySettings(viewModel: CategorySettingsViewModel) {
             }
 
             val categoryName by viewModel.name
+            val isNameError by viewModel.isNameError
             val isNewCategory = viewModel.isThisNewCategory()
             CategoryDialogForm(
                 isDialogVisible = isDialogFormVisible,
@@ -127,6 +128,7 @@ fun CategorySettings(viewModel: CategorySettingsViewModel) {
                 confirmButtonText = stringResource(
                     id = if (isNewCategory) R.string.add else R.string.save
                 ),
+                isNameError = isNameError,
                 onNameChange = { viewModel.onEvent(CategorySettingsEvent.NameChange(it)) },
                 onDismiss = { viewModel.onEvent(CategorySettingsEvent.CloseFormDialog) },
                 onConfirm = { viewModel.onEvent(CategorySettingsEvent.DialogFormSubmit) },

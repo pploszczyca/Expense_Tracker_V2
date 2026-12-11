@@ -38,6 +38,27 @@ class CategorySettingsRobot(composeRule: ComposeTestRule) : ComposeRobot(compose
         waitForText(newName)
     }
 
+    fun submitBlankCategoryAndAssertError() {
+        waitForTag(TestTags.CATEGORY_ADD_FAB)
+        composeRule.onNodeWithTag(TestTags.CATEGORY_ADD_FAB).performClick()
+        waitForTag(TestTags.CATEGORY_NAME_INPUT)
+        composeRule.onNodeWithTag(TestTags.CATEGORY_NAME_INPUT).performTextReplacement("   ")
+        confirmDialog()
+        waitUntilAssertionPasses {
+            composeRule.onNodeWithText("Category name is required").assertIsDisplayed()
+        }
+        dismissDialog()
+        waitForTagToDisappear(TestTags.CATEGORY_NAME_INPUT)
+    }
+
+    fun deleteCategory(name: String) {
+        val deleteTag = TestTags.categoryDeleteButton(name)
+        waitForTag(deleteTag)
+        composeRule.onNodeWithTag(deleteTag).performClick()
+        confirmDialog()
+        waitForTextToDisappear(name)
+    }
+
     fun navigateBack() {
         tapBack()
     }

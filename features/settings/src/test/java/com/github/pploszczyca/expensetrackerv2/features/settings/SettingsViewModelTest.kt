@@ -1,5 +1,6 @@
 package com.github.pploszczyca.expensetrackerv2.features.settings
 
+import app.cash.turbine.test
 import com.github.pploszczyca.expensetrackerv2.common_test.UnconfinedDispatcherProvider
 import com.github.pploszczyca.expensetrackerv2.common_ui.theme.AppColorPalette
 import com.github.pploszczyca.expensetrackerv2.common_ui.theme.AppThemeMode
@@ -43,6 +44,27 @@ class SettingsViewModelTest : FunSpec({
         val (viewModel, _, _) = createSubject(MutableStateFlow(initialConfig))
 
         viewModel.themeConfig.value shouldBe initialConfig
+    }
+
+    test("reactively emits updated theme config when repository flow updates") {
+        val initialConfig = ThemeConfig(
+            mode = AppThemeMode.SYSTEM,
+            palette = AppColorPalette.WARM_PAPER,
+        )
+        val updatedConfig = ThemeConfig(
+            mode = AppThemeMode.DARK,
+            palette = AppColorPalette.FINTECH_SLATE,
+        )
+        val themeFlow = MutableStateFlow(initialConfig)
+        val (viewModel, _, _) = createSubject(themeFlow)
+
+        viewModel.themeConfig.test {
+            awaitItem() shouldBe initialConfig
+
+            themeFlow.value = updatedConfig
+
+            awaitItem() shouldBe updatedConfig
+        }
     }
 
     test("forwards theme mode selection to repository") {

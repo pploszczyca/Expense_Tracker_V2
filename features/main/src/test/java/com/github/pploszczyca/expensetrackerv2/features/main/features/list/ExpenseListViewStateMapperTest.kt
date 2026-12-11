@@ -92,13 +92,29 @@ class ExpenseListViewStateMapperTest : FunSpec({
         result.single().date shouldBe "15 Jan 2025"
     }
 
-    test("tracks non-zero income and outgo flags on DailyExpense") {
+    test("tracks non-zero income and outgo flags and Price totals on DailyExpense") {
         val outgoOnly = mapper.toDailyExpenses(summaryForDate(fixedToday, income = "0.00", outgo = "12.50")).single()
         outgoOnly.hasOutgo shouldBe true
         outgoOnly.hasIncome shouldBe false
+        outgoOnly.totalOutgo shouldBe Price.of("12.50")
+        outgoOnly.totalIncome shouldBe Price.ZERO
 
         val incomeOnly = mapper.toDailyExpenses(summaryForDate(fixedToday, income = "100.00", outgo = "0.00")).single()
         incomeOnly.hasOutgo shouldBe false
         incomeOnly.hasIncome shouldBe true
+        incomeOnly.totalOutgo shouldBe Price.ZERO
+        incomeOnly.totalIncome shouldBe Price.of("100.00")
+
+        val both = mapper.toDailyExpenses(summaryForDate(fixedToday, income = "100.00", outgo = "12.50")).single()
+        both.hasOutgo shouldBe true
+        both.hasIncome shouldBe true
+        both.totalOutgo shouldBe Price.of("12.50")
+        both.totalIncome shouldBe Price.of("100.00")
+
+        val neither = mapper.toDailyExpenses(summaryForDate(fixedToday, income = "0.00", outgo = "0.00")).single()
+        neither.hasOutgo shouldBe false
+        neither.hasIncome shouldBe false
+        neither.totalOutgo shouldBe Price.of("0")
+        neither.totalIncome shouldBe Price.ZERO
     }
 })

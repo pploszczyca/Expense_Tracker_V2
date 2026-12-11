@@ -16,6 +16,7 @@ import com.github.pploszczyca.expensetrackerv2.usecases.category.UpdateCategory
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicBoolean
 import javax.inject.Inject
 
 @HiltViewModel
@@ -34,46 +35,83 @@ class CategorySettingsViewModel @Inject constructor(
     private val _name = mutableStateOf("")
     val name: State<String> = _name
 
+    private val _isNameError = mutableStateOf(false)
+    val isNameError: State<Boolean> = _isNameError
+
     private val _isDialogFormVisible = mutableStateOf(false)
     val isDialogFormVisible: State<Boolean> = _isDialogFormVisible
 
     private val _isDeleteDialogFormVisible = mutableStateOf(false)
     val isDeleteDialogFormVisible: State<Boolean> = _isDeleteDialogFormVisible
 
+    private val isSubmitting = AtomicBoolean(false)
+    private val isDeleting = AtomicBoolean(false)
+
     fun onEvent(event: CategorySettingsEvent) {
+        when (event) {
+            is CategorySettingsEvent.NameChange -> {
+                _name.value = event.value
+                _isNameError.value = false
+            }
+
+            is CategorySettingsEvent.CloseDeleteDialog -> closeDialog(_isDeleteDialogFormVisible)
+
+            is CategorySettingsEvent.CloseFormDialog -> {
+                closeDialog(_isDialogFormVisible)
+                _isNameError.value = false
+            }
+
+            is CategorySettingsEvent.OpenDeleteDialog -> {
+                setIdNameAndType(event.value)
+                openDialog(_isDeleteDialogFormVisible)
+            }
+
+            is CategorySettingsEvent.OpenFormDialog -> {
+                setIdNameAndType(event.value)
+                _isNameError.value = false
+                openDialog(_isDialogFormVisible)
+            }
+
+            is CategorySettingsEvent.DialogFormSubmit -> submitForm()
+
+            is CategorySettingsEvent.DeleteDialogSubmit -> submitDelete()
+
+            CategorySettingsEvent.OnBackButtonClicked -> {
+                viewModelScope.launch(dispatcherProvider.default) {
+                    navigationRouter.goBack()
+                }
+            }
+        }
+    }
+
+    private fun submitForm() {
+        val trimmedName = _name.value.trim()
+        if (trimmedName.isBlank()) {
+            _isNameError.value = true
+            return
+        }
+        launchGuarded(isSubmitting) {
+            _name.value = trimmedName
+            insertOrUpdate(makeCategoryFromState())
+            closeDialog(_isDialogFormVisible)
+        }
+    }
+
+    private fun submitDelete() {
+        launchGuarded(isDeleting) {
+            deleteCategory(makeCategoryFromState())
+            closeDialog(_isDeleteDialogFormVisible)
+        }
+    }
+
+    private fun launchGuarded(guard: AtomicBoolean, block: suspend () -> Unit) {
+        if (!guard.compareAndSet(false, true)) return
+
         viewModelScope.launch(dispatcherProvider.default) {
-            when (event) {
-                is CategorySettingsEvent.NameChange -> _name.value = event.value
-                is CategorySettingsEvent.CloseDeleteDialog -> closeDialog(
-                    _isDeleteDialogFormVisible
-                )
-
-                is CategorySettingsEvent.CloseFormDialog -> closeDialog(_isDialogFormVisible)
-                is CategorySettingsEvent.OpenDeleteDialog -> {
-                    setIdNameAndType(event.value)
-                    openDialog(_isDeleteDialogFormVisible)
-                }
-
-                is CategorySettingsEvent.OpenFormDialog -> {
-                    setIdNameAndType(event.value)
-                    openDialog(_isDialogFormVisible)
-                }
-
-                is CategorySettingsEvent.DialogFormSubmit -> {
-                    val trimmedName = _name.value.trim()
-                    if (trimmedName.isNotEmpty()) {
-                        _name.value = trimmedName
-                        insertOrUpdate(makeCategoryFromState())
-                        onEvent(CategorySettingsEvent.CloseFormDialog)
-                    }
-                }
-
-                is CategorySettingsEvent.DeleteDialogSubmit -> {
-                    deleteCategory(makeCategoryFromState())
-                    onEvent(CategorySettingsEvent.CloseDeleteDialog)
-                }
-
-                CategorySettingsEvent.OnBackButtonClicked -> navigationRouter.goBack()
+            try {
+                block()
+            } finally {
+                guard.set(false)
             }
         }
     }

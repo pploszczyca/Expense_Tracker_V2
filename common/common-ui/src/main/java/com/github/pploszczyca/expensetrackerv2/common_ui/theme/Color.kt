@@ -19,7 +19,6 @@ data class ExpenseTrackerSemanticColors(
 @Immutable
 data class PalettePreviewColors(
     val primary: Color,
-    val surface: Color,
     val expense: Color,
     val income: Color,
 )
@@ -189,7 +188,6 @@ fun palettePreviewColors(
         val semantic = if (darkTheme) WarmPaperDarkSemanticColors else WarmPaperLightSemanticColors
         PalettePreviewColors(
             primary = scheme.primary,
-            surface = scheme.surfaceContainer,
             expense = semantic.expense,
             income = semantic.income,
         )
@@ -199,12 +197,21 @@ fun palettePreviewColors(
     AppColorPalette.DYNAMIC,
     -> {
         val scheme = if (darkTheme) FintechSlateDarkColorScheme else FintechSlateLightColorScheme
-        val semantic = if (darkTheme) FintechSlateDarkSemanticColors else FintechSlateLightSemanticColors
-        PalettePreviewColors(
+        dynamicPalettePreviewColors(
             primary = scheme.primary,
-            surface = scheme.surfaceContainer,
-            expense = semantic.expense,
-            income = semantic.income,
+            darkTheme = darkTheme,
         )
     }
+}
+
+fun dynamicPalettePreviewColors(
+    primary: Color,
+    darkTheme: Boolean,
+): PalettePreviewColors {
+    val semantic = if (darkTheme) FintechSlateDarkSemanticColors else FintechSlateLightSemanticColors
+    return PalettePreviewColors(
+        primary = primary,
+        expense = semantic.expense,
+        income = semantic.income,
+    )
 }

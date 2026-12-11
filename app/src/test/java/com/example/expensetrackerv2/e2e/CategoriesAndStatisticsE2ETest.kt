@@ -67,6 +67,13 @@ class CategoriesAndStatisticsE2ETest {
             assertOutgoContains("25.00")
             assertTotalContains("-25.00")
             assertCategoryBreakdown(categoryName = "Food", amountWithPercentage = "25.00 (100%)")
+            assertCustomDatePickersHidden()
+            selectCustomPreset()
+            assertCustomDatePickersVisible()
+            selectAllTimePreset()
+            assertCustomDatePickersHidden()
+            assertOutgoContains("25.00")
+            assertTotalContains("-25.00")
         }
     }
 
@@ -152,6 +159,7 @@ class CategoriesAndStatisticsE2ETest {
         composeRule.categorySettings {
             waitUntilVisible()
             assertEmptyStateVisible()
+            submitBlankCategoryAndAssertError()
             addCategory("Food")
             renameCategory(oldName = "Food", newName = "Dining")
             assertCategoryVisible("Dining")
@@ -165,6 +173,8 @@ class CategoriesAndStatisticsE2ETest {
         composeRule.categorySettings {
             waitUntilVisible()
             assertCategoryVisible("Dining")
+            deleteCategory("Dining")
+            assertEmptyStateVisible()
         }
     }
 }

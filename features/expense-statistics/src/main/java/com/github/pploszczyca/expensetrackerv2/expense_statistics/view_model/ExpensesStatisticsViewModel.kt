@@ -24,22 +24,35 @@ enum class DateRangePreset {
 }
 
 @HiltViewModel
-class ExpensesStatisticsViewModel @Inject constructor(
+class ExpensesStatisticsViewModel internal constructor(
     getAllExpenses: GetAllExpenses,
     private val navigationRouter: NavigationRouter,
     private val dispatcherProvider: DispatcherProvider,
+    private val todayProvider: () -> LocalDate,
 ) : ViewModel() {
 
-    private val _fromLocalDate = mutableStateOf(LocalDate.now().withDayOfMonth(1))
+    @Inject
+    constructor(
+        getAllExpenses: GetAllExpenses,
+        navigationRouter: NavigationRouter,
+        dispatcherProvider: DispatcherProvider,
+    ) : this(
+        getAllExpenses = getAllExpenses,
+        navigationRouter = navigationRouter,
+        dispatcherProvider = dispatcherProvider,
+        todayProvider = LocalDate::now,
+    )
+
+    private val _fromLocalDate = mutableStateOf(LocalDate.MIN)
     val fromLocalDate: State<LocalDate> = _fromLocalDate
 
-    private val _toLocalDate = mutableStateOf(LocalDate.now())
+    private val _toLocalDate = mutableStateOf(LocalDate.MIN)
     val toLocalDate: State<LocalDate> = _toLocalDate
 
-    private val _fromDate = mutableStateOf(ExpenseDate.of(_fromLocalDate.value).toString())
+    private val _fromDate = mutableStateOf("")
     val fromDate: State<String> = _fromDate
 
-    private val _toDate = mutableStateOf(ExpenseDate.of(_toLocalDate.value).toString())
+    private val _toDate = mutableStateOf("")
     val toDate: State<String> = _toDate
 
     private val _selectedPreset = mutableStateOf(DateRangePreset.THIS_MONTH)
@@ -48,8 +61,13 @@ class ExpensesStatisticsViewModel @Inject constructor(
     val expensesWithItsType: Flow<List<Expense>> =
         getAllExpenses()
 
+    init {
+        val today = todayProvider()
+        updateDates(today.withDayOfMonth(1), today)
+    }
+
     fun onPresetSelected(preset: DateRangePreset) {
-        val today = LocalDate.now()
+        val today = todayProvider()
         _selectedPreset.value = preset
         when (preset) {
             DateRangePreset.THIS_MONTH -> {
@@ -74,14 +92,12 @@ class ExpensesStatisticsViewModel @Inject constructor(
 
     fun onFromDateChange(localDate: LocalDate) {
         _selectedPreset.value = DateRangePreset.CUSTOM
-        _fromLocalDate.value = localDate
-        _fromDate.value = ExpenseDate.of(localDate).toString()
+        updateDates(localDate, maxOf(localDate, _toLocalDate.value))
     }
 
     fun onToDateChange(localDate: LocalDate) {
         _selectedPreset.value = DateRangePreset.CUSTOM
-        _toLocalDate.value = localDate
-        _toDate.value = ExpenseDate.of(localDate).toString()
+        updateDates(minOf(_fromLocalDate.value, localDate), localDate)
     }
 
     fun onBackButtonClicked() {

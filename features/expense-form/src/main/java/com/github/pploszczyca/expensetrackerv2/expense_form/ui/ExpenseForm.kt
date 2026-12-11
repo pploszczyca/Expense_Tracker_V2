@@ -60,6 +60,7 @@ import com.github.pploszczyca.expensetrackerv2.common_ui.calendar_field.Calendar
 import com.github.pploszczyca.expensetrackerv2.common_ui.expense_form_text_field.ExpenseFormTextField
 import com.github.pploszczyca.expensetrackerv2.common_ui.testing.TestTags
 import com.github.pploszczyca.expensetrackerv2.common_ui.theme.ExpenseTrackerTheme
+import com.github.pploszczyca.expensetrackerv2.common_ui.theme.ExpenseTrackerV2Theme
 import com.github.pploszczyca.expensetrackerv2.domain.Expense
 import com.github.pploszczyca.expensetrackerv2.domain.ExpenseDate
 import com.github.pploszczyca.expensetrackerv2.domain.Id
@@ -93,8 +94,8 @@ internal fun ExpenseForm(
         onSubmitButtonClicked()
     }
 
-    val todayDate = remember { ExpenseDate.now() }
-    val yesterdayDate = remember { ExpenseDate.of(LocalDate.now().minusDays(1)) }
+    val todayDate = ExpenseDate.now()
+    val yesterdayDate = ExpenseDate.of(LocalDate.now().minusDays(1))
     val semanticColors = ExpenseTrackerTheme.colors
     val amountColor = if (viewState.type == Expense.Type.Outgo) semanticColors.expense else semanticColors.income
 
@@ -412,7 +413,9 @@ fun ExpenseFormPreview() {
         submitButtonText = R.string.add
     )
 
-    ExpenseForm(
-        viewState = viewState,
-    )
+    ExpenseTrackerV2Theme {
+        ExpenseForm(
+            viewState = viewState,
+        )
+    }
 }

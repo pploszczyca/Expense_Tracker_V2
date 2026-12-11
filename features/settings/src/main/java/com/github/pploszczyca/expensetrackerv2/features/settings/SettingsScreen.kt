@@ -31,6 +31,8 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -38,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -52,6 +55,7 @@ import com.github.pploszczyca.expensetrackerv2.common_ui.theme.AppThemeMode
 import com.github.pploszczyca.expensetrackerv2.common_ui.theme.ExpenseTrackerV2Theme
 import com.github.pploszczyca.expensetrackerv2.common_ui.theme.PalettePreviewColors
 import com.github.pploszczyca.expensetrackerv2.common_ui.theme.ThemeConfig
+import com.github.pploszczyca.expensetrackerv2.common_ui.theme.dynamicPalettePreviewColors
 import com.github.pploszczyca.expensetrackerv2.common_ui.theme.palettePreviewColors
 
 @Composable
@@ -195,14 +199,20 @@ internal fun SettingsContent(
                         }
                     }
 
+                    val context = LocalContext.current
                     availablePalettes.forEach { palette ->
-                        val preview = if (palette == AppColorPalette.DYNAMIC) {
-                            val fallback = palettePreviewColors(AppColorPalette.DYNAMIC, isDarkPreview)
-                            PalettePreviewColors(
-                                primary = MaterialTheme.colorScheme.primary,
-                                surface = MaterialTheme.colorScheme.surfaceContainer,
-                                expense = fallback.expense,
-                                income = fallback.income,
+                        val preview = if (
+                            palette == AppColorPalette.DYNAMIC &&
+                            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                        ) {
+                            val dynamicScheme = if (isDarkPreview) {
+                                dynamicDarkColorScheme(context)
+                            } else {
+                                dynamicLightColorScheme(context)
+                            }
+                            dynamicPalettePreviewColors(
+                                primary = dynamicScheme.primary,
+                                darkTheme = isDarkPreview,
                             )
                         } else {
                             palettePreviewColors(palette, isDarkPreview)

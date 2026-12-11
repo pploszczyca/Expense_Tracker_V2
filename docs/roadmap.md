@@ -2,8 +2,8 @@
 
 ## Baseline Status
 
-- **Architecture:** Multi-module Android Kotlin 2.3 + Jetpack Compose + Material 3 + Room + Hilt + Kotest / MockK / Turbine (custom `:telemetry` / OpenTelemetry spans and `-Xcontext-parameters` removed post-Stage 4).
-- **Verification baseline:** `./gradlew test --offline` passes across existing unit test suites; CI workflows run `./gradlew test` and `./gradlew assembleDebug`.
+- **Architecture:** Multi-module Android Kotlin 2.4.21 + Gradle 9.9.4 + AGP 9.5.3 (built-in Kotlin) + Android SDK 37.2 + Jetpack Compose BOM `2026.12.00` (Material 3 `1.5.0`) + Room + Hilt `2.61` + Kotest `6.2.7` / MockK / Turbine / Robolectric (`androidx.compose.ui.test.junit4.v2`).
+- **Verification baseline:** `./gradlew clean test --no-parallel --no-configuration-cache --offline` passes across all 27 JUnit XML suites (**189 tests passed**, 0 failed, 0 errors, 0 skipped; note AGP 9 runs Debug unit tests once per module instead of duplicating Debug+Release); `./gradlew assembleDebug --no-parallel --no-configuration-cache --offline` builds `app/build/outputs/apk/debug/app-debug.apk`.
 
 ---
 
@@ -91,7 +91,34 @@
 
 ---
 
+## Dependency & Toolchain Modernization (`8b81e38`, `85ff0b8`, `de40df8`, `6761857`) (Completed)
+
+- [x] **Stage A–D Upgrades:** Upgraded to Compose BOM `2026.12.00` (Material3 `1.5.0`), Kotest `6.2.7`, Gradle `9.9.4`, AGP `9.5.3` (built-in Kotlin + non-transitive `R` + `junit-platform-launcher`), Hilt `2.61`, Kotlin `2.4.21`, Android SDK `37.2`, AndroidX Core `1.19.1`, Lifecycle `2.11.1`, Navigation `2.10.2`, Hilt Compose `1.4.0`, and migrated E2E suites to `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` (`StandardTestDispatcher`).
+
+---
+
+## Stage 5: UX Refresh & Independent TDD Hardening (Commits `42a8e64`, `7f795c0`, `f890d92` + Review Fixes)
+
+- [x] **5.1 Theme System, Settings Screen & Drawer-Free Navigation (`42a8e64`)**
+  - Implemented `Warm Paper`, `Fintech Slate`, and `Material You (Dynamic)` color schemes with high-contrast semantic `income`/`expense` tokens (`ExpenseTrackerTheme.colors`), `AppTypography` with tabular figures (`tnum`), `enableEdgeToEdge()`, synchronous `SharedPreferencesThemeRepository`, `:features:settings` module, and simplified bottom bar (`Search`, `Statistics`, `Settings` + `+`).
+- [x] **5.2 Main Balance Header & Daily-Grouped Transaction List (`7f795c0`)**
+  - Added clickable wallet balance header with income/expense breakdown, relative date formatting (`Today`, `Yesterday`, `EEE, d MMM`, `d MMM yyyy`), hidden zero daily totals, and daily-grouped `Surface` transaction cards.
+- [x] **5.3 Statistics, Categories & Expense Form Polish (`f890d92`)**
+  - Collapsed `From`/`To` fields behind `Custom` preset chip with clickable date-range caption and semantic net balance color; added empty state, redesigned `CategoryCard`, and dynamic `New category` / `Edit category` (`Save`) dialog; unified `ExpenseForm` surface borders and currency-neutral `Icons.Default.Payments`.
+- [x] **5.4 TDD Hardening Pass (Review Findings Fixed)**
+  - Typed `DailyExpense` totals as `Price` (eliminating string parsing), keyed `stickyHeader`, fixed `DYNAMIC` preview swatches to resolve system dynamic colors, added `CategoryDialogForm` blank-name validation UI error + `CategorySettingsViewModel` main-thread `MutableState` & double-submit/delete `AtomicBoolean` guards, clamped inverted Statistics custom date ranges with injectable `todayProvider`, removed unused resources/imports, and added unit + E2E tests (`SharedPreferencesThemeRepositoryTest`, `MainViewModelTest`, expanded `SettingsViewModelTest`, `ExpenseListViewModelTest`, `ExpenseListViewStateMapperTest`, `ExpensesStatisticsViewModelTest`, `CategorySettingsViewModelTest`, `CategoriesAndStatisticsE2ETest`).
+
+### Stage 5 Verification
+- **Full uncached test suite (`./gradlew clean test --no-parallel --no-configuration-cache --offline`):** 27 JUnit XML suites, **189 tests passed**, 0 failed, 0 errors, 0 skipped:
+  - Unit tests: `common-kotlin` (47), `common-ui` (8), `database` Kotest (4), `domain` (9), `features:category-settings` (11), `features:expense-form` (49), `features:expense-statistics` (10), `features:main` (20), `features:settings` (6), `useCases` (8) = **172**
+  - Real SQLite integration tests (`database` Robolectric): `ExpenseDaoSqliteIntegrationTest` = **3**
+  - Robolectric unit & E2E Compose + Hilt + Room tests (`app`): `SharedPreferencesThemeRepositoryTest` (3) + `ExpenseLifecycleE2ETest` (7) + `CategoriesAndStatisticsE2ETest` (4) = **14**
+- **Build (`./gradlew assembleDebug --no-parallel --no-configuration-cache --offline`):** `app/build/outputs/apk/debug/app-debug.apk` built cleanly (`22M`; binary manifest + 31,690 DEX `class_defs` verified).
+- **Independent Verifiers:** `arch-reviewer` (`PASS`), `readability-reviewer` (`PASS`), `qa-unit-verifier` (`PASS`), `qa-live-verifier` (`PASS`).
+
+---
+
 ## Deferred Stages (Out of Scope — Start Only After Explicit Approval)
 
-### Stage 5: Smart UX Accelerators
+### Stage 6: Smart UX Accelerators
 - Smart Auto-fill of category/place from title history, 1-tap Quick Presets, and Save & Add Another action.

@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.github.pploszczyca.expensetrackerv2.common_ui.testing.TestTags
+import com.github.pploszczyca.expensetrackerv2.common_ui.theme.ExpenseTrackerV2Theme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -83,5 +84,7 @@ fun SearchTopAppBar(
 @Composable
 @Preview
 fun SearchTopAppBarPreview() {
-    SearchTopAppBar(onTrailingIconClick = {}) {}
+    ExpenseTrackerV2Theme {
+        SearchTopAppBar(onTrailingIconClick = {}) {}
+    }
 }

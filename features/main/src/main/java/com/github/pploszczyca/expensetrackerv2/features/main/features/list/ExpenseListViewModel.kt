@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.github.pploszczyca.expensetrackerv2.common_kotlin.coroutines.DispatcherProvider
 import com.github.pploszczyca.expensetrackerv2.common_kotlin.extensions.updateTransform
 import com.github.pploszczyca.expensetrackerv2.domain.Expense
+import com.github.pploszczyca.expensetrackerv2.domain.Price
 import com.github.pploszczyca.expensetrackerv2.domain.totalIncome
 import com.github.pploszczyca.expensetrackerv2.domain.totalOutgo
 import com.github.pploszczyca.expensetrackerv2.features.main.MainViewModel
@@ -20,6 +21,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.math.BigDecimal
 import javax.inject.Inject
 
 @HiltViewModel
@@ -105,14 +107,12 @@ class ExpenseListViewModel @Inject constructor(
         data class DailyExpense(
             val date: String,
             val expenses: List<Expense>,
-            val totalIncome: String,
-            val totalOutgo: String,
+            val totalIncome: Price,
+            val totalOutgo: Price,
         ) {
-            val hasIncome: Boolean
-                get() = totalIncome.toBigDecimalOrNull()?.signum()?.let { it > 0 } ?: false
+            val hasIncome: Boolean get() = totalIncome.amount > BigDecimal.ZERO
 
-            val hasOutgo: Boolean
-                get() = totalOutgo.toBigDecimalOrNull()?.signum()?.let { it > 0 } ?: false
+            val hasOutgo: Boolean get() = totalOutgo.amount > BigDecimal.ZERO
         }
 
         private companion object {
@@ -130,8 +130,8 @@ class ExpenseListViewModel @Inject constructor(
                     } else {
                         dailyExpense.copy(
                             expenses = filteredExpenses,
-                            totalIncome = filteredExpenses.totalIncome.toString(),
-                            totalOutgo = filteredExpenses.totalOutgo.toString(),
+                            totalIncome = filteredExpenses.totalIncome,
+                            totalOutgo = filteredExpenses.totalOutgo,
                         )
                     }
                 }

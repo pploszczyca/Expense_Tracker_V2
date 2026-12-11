@@ -86,8 +86,8 @@ class ExpenseListViewModelTest : BehaviorSpec({
                     ExpenseListViewModel.ViewState.DailyExpense(
                         date = "15 January",
                         expenses = listOf(createExpense(title = "Coffee", price = "12.50")),
-                        totalIncome = "0.00",
-                        totalOutgo = "12.50",
+                        totalIncome = Price.ZERO,
+                        totalOutgo = Price.of("12.50"),
                     )
                 )
                 every { viewStateMapper.toDailyExpenses(summary) } returns mappedDailyExpenses
@@ -125,16 +125,16 @@ class ExpenseListViewModelTest : BehaviorSpec({
                             ExpenseListViewModel.ViewState.DailyExpense(
                                 date = "15 January",
                                 expenses = listOf(createExpense(title = "Coffee", price = "12.50")),
-                                totalIncome = "0.00",
-                                totalOutgo = "12.50",
+                                totalIncome = Price.ZERO,
+                                totalOutgo = Price.of("12.50"),
                             )
                         )
                         val updatedDailyExpenses = listOf(
                             ExpenseListViewModel.ViewState.DailyExpense(
                                 date = "15 January",
                                 expenses = listOf(createExpense(title = "Tea", price = "8.00")),
-                                totalIncome = "0.00",
-                                totalOutgo = "8.00",
+                                totalIncome = Price.ZERO,
+                                totalOutgo = Price.of("8.00"),
                             )
                         )
                         every { iterationMapper.toDailyExpenses(initialSummary) } returns initialDailyExpenses
@@ -182,16 +182,16 @@ class ExpenseListViewModelTest : BehaviorSpec({
                     ExpenseListViewModel.ViewState.DailyExpense(
                         date = "15 January",
                         expenses = listOf(createExpense(title = "Coffee", price = "12.50")),
-                        totalIncome = "0.00",
-                        totalOutgo = "12.50",
+                        totalIncome = Price.ZERO,
+                        totalOutgo = Price.of("12.50"),
                     )
                 )
                 val secondDailyExpenses = listOf(
                     ExpenseListViewModel.ViewState.DailyExpense(
                         date = "15 January",
                         expenses = listOf(createExpense(title = "Lunch", price = "30.00")),
-                        totalIncome = "0.00",
-                        totalOutgo = "30.00",
+                        totalIncome = Price.ZERO,
+                        totalOutgo = Price.of("30.00"),
                     )
                 )
                 every { viewStateMapper.toDailyExpenses(firstSummary) } returns firstDailyExpenses
@@ -220,8 +220,8 @@ class ExpenseListViewModelTest : BehaviorSpec({
                     ExpenseListViewModel.ViewState.DailyExpense(
                         date = "15 January",
                         expenses = listOf(coffee, salary),
-                        totalIncome = "100.00",
-                        totalOutgo = "10.00",
+                        totalIncome = Price.of("100.00"),
+                        totalOutgo = Price.of("10.00"),
                     )
                 )
                 every { viewStateMapper.toDailyExpenses(summary) } returns mappedDailyExpenses
@@ -237,6 +237,10 @@ class ExpenseListViewModelTest : BehaviorSpec({
 
                 viewModel.viewState.value.filteredDailyExpenses shouldBeSameInstanceAs mappedDailyExpenses
                 viewModel.viewState.value.filteredDailyExpenses shouldBe mappedDailyExpenses
+                viewModel.viewState.value.filteredDailyExpenses.first().hasIncome shouldBe true
+                viewModel.viewState.value.filteredDailyExpenses.first().hasOutgo shouldBe true
+                viewModel.viewState.value.filteredDailyExpenses.first().totalIncome shouldBe Price.of("100.00")
+                viewModel.viewState.value.filteredDailyExpenses.first().totalOutgo shouldBe Price.of("10.00")
             }
         }
 
@@ -252,14 +256,14 @@ class ExpenseListViewModelTest : BehaviorSpec({
                     ExpenseListViewModel.ViewState.DailyExpense(
                         date = "15 January",
                         expenses = listOf(coffee, bonus, groceries),
-                        totalIncome = "5.00",
-                        totalOutgo = "55.00",
+                        totalIncome = Price.of("5.00"),
+                        totalOutgo = Price.of("55.00"),
                     ),
                     ExpenseListViewModel.ViewState.DailyExpense(
                         date = "14 January",
                         expenses = listOf(rent),
-                        totalIncome = "0.00",
-                        totalOutgo = "500.00",
+                        totalIncome = Price.ZERO,
+                        totalOutgo = Price.of("500.00"),
                     ),
                 )
                 every { viewStateMapper.toDailyExpenses(summary) } returns mappedDailyExpenses
@@ -282,8 +286,10 @@ class ExpenseListViewModelTest : BehaviorSpec({
                     filtered shouldHaveSize 1
                     filtered.first().date shouldBe "15 January"
                     filtered.first().expenses shouldBe listOf(coffee, bonus)
-                    filtered.first().totalIncome shouldBe "5.00"
-                    filtered.first().totalOutgo shouldBe "15.00"
+                    filtered.first().totalIncome shouldBe Price.of("5.00")
+                    filtered.first().totalOutgo shouldBe Price.of("15.00")
+                    filtered.first().hasIncome shouldBe true
+                    filtered.first().hasOutgo shouldBe true
 
                     mainViewStateFlow.value = mainViewStateFlow.value.copy(searchedTitle = "nonexistent")
                     awaitItem().filteredDailyExpenses.shouldBeEmpty()
@@ -306,16 +312,16 @@ class ExpenseListViewModelTest : BehaviorSpec({
                     ExpenseListViewModel.ViewState.DailyExpense(
                         date = "15 January",
                         expenses = listOf(coffee),
-                        totalIncome = "0.00",
-                        totalOutgo = "10.00",
+                        totalIncome = Price.ZERO,
+                        totalOutgo = Price.of("10.00"),
                     )
                 )
                 every { viewStateMapper.toDailyExpenses(updatedSummary) } returns listOf(
                     ExpenseListViewModel.ViewState.DailyExpense(
                         date = "15 January",
                         expenses = listOf(coffee, tea),
-                        totalIncome = "0.00",
-                        totalOutgo = "18.00",
+                        totalIncome = Price.ZERO,
+                        totalOutgo = Price.of("18.00"),
                     )
                 )
 
@@ -333,7 +339,58 @@ class ExpenseListViewModelTest : BehaviorSpec({
                 val filtered = viewModel.viewState.value.filteredDailyExpenses
                 filtered shouldHaveSize 1
                 filtered.first().expenses shouldBe listOf(tea)
-                filtered.first().totalOutgo shouldBe "8.00"
+                filtered.first().totalOutgo shouldBe Price.of("8.00")
+            }
+        }
+
+        When("DailyExpense has zero totals") {
+            Then("hasIncome and hasOutgo are both false") {
+                val dailyExpense = ExpenseListViewModel.ViewState.DailyExpense(
+                    date = "15 January",
+                    expenses = emptyList(),
+                    totalIncome = Price.ZERO,
+                    totalOutgo = Price.of("0"),
+                )
+
+                dailyExpense.hasIncome shouldBe false
+                dailyExpense.hasOutgo shouldBe false
+            }
+        }
+
+        When("search filtering excludes a day's only income item") {
+            Then("hasIncome flips to false and totalIncome becomes Price.ZERO") {
+                val viewModel = createViewModel()
+                val coffee = createExpense(title = "Morning Coffee", price = "15.00", type = Expense.Type.Outgo)
+                val salary = createExpense(title = "Salary", price = "100.00", type = Expense.Type.Income)
+                val summary = createSummary(coffee, salary)
+                val mappedDailyExpenses = listOf(
+                    ExpenseListViewModel.ViewState.DailyExpense(
+                        date = "15 January",
+                        expenses = listOf(coffee, salary),
+                        totalIncome = Price.of("100.00"),
+                        totalOutgo = Price.of("15.00"),
+                    )
+                )
+                every { viewStateMapper.toDailyExpenses(summary) } returns mappedDailyExpenses
+
+                val mainViewStateFlow = MutableStateFlow(
+                    MainViewModel.ViewState(
+                        searchedTitle = "",
+                        expenseSummary = summary,
+                    )
+                )
+
+                viewModel.onEvent(ExpensesListEvent.OnInit(mainViewStateFlow))
+                viewModel.viewState.value.filteredDailyExpenses.first().hasIncome shouldBe true
+                viewModel.viewState.value.filteredDailyExpenses.first().hasOutgo shouldBe true
+
+                mainViewStateFlow.value = mainViewStateFlow.value.copy(searchedTitle = "coffee")
+                val filtered = viewModel.viewState.value.filteredDailyExpenses
+                filtered shouldHaveSize 1
+                filtered.first().hasIncome shouldBe false
+                filtered.first().hasOutgo shouldBe true
+                filtered.first().totalIncome shouldBe Price.ZERO
+                filtered.first().totalOutgo shouldBe Price.of("15.00")
             }
         }
 

@@ -51,7 +51,7 @@ dependencies {
     implementation(libs.androidx.core)
     implementation(libs.lifecycle.viewmodel.ktx)
     implementation(platform(libs.compose.bom))
-    implementation(libs.compose.ui.tooling)
+    debugImplementation(libs.compose.ui.tooling)
     implementation(libs.compose.ui.tooling.preview)
     implementation(libs.material.icons.extended)
 

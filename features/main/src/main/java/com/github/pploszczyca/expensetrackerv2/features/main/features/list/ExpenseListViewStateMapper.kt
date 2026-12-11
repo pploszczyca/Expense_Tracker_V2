@@ -28,8 +28,8 @@ class ExpenseListViewStateMapper internal constructor(
                             day = dailyExpenses.day,
                         ),
                         expenses = dailyExpenses.expenses,
-                        totalIncome = dailyExpenses.totalIncome.toString(),
-                        totalOutgo = dailyExpenses.totalOutgo.toString(),
+                        totalIncome = dailyExpenses.totalIncome,
+                        totalOutgo = dailyExpenses.totalOutgo,
                     )
                 }
             }

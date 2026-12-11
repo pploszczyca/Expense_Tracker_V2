@@ -15,6 +15,7 @@ fun CategoryDialogForm(
     title: String,
     categoryName: String,
     confirmButtonText: String,
+    isNameError: Boolean = false,
     onNameChange: (String) -> Unit,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
@@ -29,6 +30,12 @@ fun CategoryDialogForm(
                 onValueChange = onNameChange,
                 label = stringResource(id = R.string.name),
                 focusOnLoad = isDialogVisible,
+                isError = isNameError,
+                supportingText = if (isNameError) {
+                    stringResource(id = R.string.category_name_error)
+                } else {
+                    null
+                },
             )
         },
         confirmButtonText = confirmButtonText,

@@ -88,7 +88,7 @@ fun ExpensesList(
         modifier = Modifier.testTag(TestTags.MAIN_EXPENSE_LIST),
     ) {
         viewState.filteredDailyExpenses.forEach { dailyExpense ->
-            stickyHeader {
+            stickyHeader(key = "header_${dailyExpense.date}") {
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -191,8 +191,8 @@ fun ExpensesListPreview() {
                                 ),
                             ),
                         ),
-                        totalIncome = "50.00",
-                        totalOutgo = "50.00",
+                        totalIncome = Price.of("50.00"),
+                        totalOutgo = Price.of("50.00"),
                     ),
                 ),
             ),

@@ -2,7 +2,7 @@
 
 ## Baseline Status
 
-- **Architecture:** Multi-module Android Kotlin 2.3 (`-Xcontext-parameters`) + Jetpack Compose + Material 3 + Room + Hilt + OpenTelemetry + Kotest / MockK / Turbine.
+- **Architecture:** Multi-module Android Kotlin 2.3 + Jetpack Compose + Material 3 + Room + Hilt + Kotest / MockK / Turbine (custom `:telemetry` / OpenTelemetry spans and `-Xcontext-parameters` removed post-Stage 4).
 - **Verification baseline:** `./gradlew test --offline` passes across existing unit test suites; CI workflows run `./gradlew test` and `./gradlew assembleDebug`.
 
 ---

@@ -22,7 +22,6 @@ kotest = "5.9.1"
 mockk = "1.14.11"
 timber = "5.0.1"
 turbine = "1.2.1"
-opentelemetry = "1.67.0"
 junit4 = "4.13.2"
 junit-vintage = "5.8.2"
 robolectric = "4.14.1"
@@ -61,8 +60,6 @@ kotest-property = { group = "io.kotest", name = "kotest-property", version.ref =
 mockk = { group = "io.mockk", name = "mockk", version.ref = "mockk" }
 timber = { group = "com.jakewharton.timber", name = "timber", version.ref = "timber" }
 turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
-opentelemetry-api = { group = "io.opentelemetry", name = "opentelemetry-api", version.ref = "opentelemetry" }
-opentelemetry-sdk = { group = "io.opentelemetry", name = "opentelemetry-sdk", version.ref = "opentelemetry" }
 junit4 = { group = "junit", name = "junit", version.ref = "junit4" }
 junit-vintage-engine = { group = "org.junit.vintage", name = "junit-vintage-engine", version.ref = "junit-vintage" }
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }

@@ -14,8 +14,6 @@ import com.github.pploszczyca.expensetrackerv2.domain.Id
 import com.github.pploszczyca.expensetrackerv2.domain.Price
 import com.github.pploszczyca.expensetrackerv2.features.expense_form.R
 import com.github.pploszczyca.expensetrackerv2.navigation.contract.NavigationRouter
-import com.github.pploszczyca.expensetrackerv2.telemetry.spans.SpanContext
-import com.github.pploszczyca.expensetrackerv2.telemetry.spans.SpanFactory
 import com.github.pploszczyca.expensetrackerv2.usecases.category.GetCategories
 import com.github.pploszczyca.expensetrackerv2.usecases.expense.DeleteExpense
 import com.github.pploszczyca.expensetrackerv2.usecases.expense.GetExpense
@@ -40,7 +38,6 @@ class ExpenseFormViewModelImplTest : CustomBehaviorSpec({
     expenseFormViewModelImplTest()
 })
 
-context(spanContext: SpanContext)
 private fun BehaviorSpec.expenseFormViewModelImplTest() {
     val savedStateHandle: SavedStateHandle = mockk()
     val getExpensesTitles: GetExpensesTitles = mockk()
@@ -76,9 +73,6 @@ private fun BehaviorSpec.expenseFormViewModelImplTest() {
             navigationRouter = navigationRouter,
             currencyFormatter = currencyFormatter,
             deleteExpense = deleteExpense,
-            spanContextFactory = object : SpanFactory {
-                override fun create(): SpanContext = spanContext
-            },
         )
 
     Given("Expense id is not provided") {

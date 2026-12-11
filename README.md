@@ -10,7 +10,6 @@ Simple Expense Tracker Android application for managing your expenses/incomes.
 * Material Design 3
 * Room Database
 * Hilt
-* OpenTelemetry
 * Timber
 * Kotest
 * Mockk

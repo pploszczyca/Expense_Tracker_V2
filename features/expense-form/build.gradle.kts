@@ -10,7 +10,6 @@ plugins {
 kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
-        freeCompilerArgs.add("-Xcontext-parameters")
     }
 }
 
@@ -47,8 +46,6 @@ dependencies {
     implementation(project(":common:common-ui"))
     implementation(project(":common:common-kotlin"))
     implementation(project(":navigation:navigation-contract"))
-
-    implementation(project(":telemetry"))
 
     implementation(libs.androidx.core)
     implementation(libs.lifecycle.viewmodel.ktx)

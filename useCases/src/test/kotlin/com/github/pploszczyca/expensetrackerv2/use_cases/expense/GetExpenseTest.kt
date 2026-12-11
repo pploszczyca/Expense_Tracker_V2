@@ -3,7 +3,6 @@ package com.github.pploszczyca.expensetrackerv2.use_cases.expense
 import com.github.pploszczyca.expensetrackerv2.common_test.CustomBehaviorSpec
 import com.github.pploszczyca.expensetrackerv2.domain.Expense
 import com.github.pploszczyca.expensetrackerv2.domain.Id
-import com.github.pploszczyca.expensetrackerv2.telemetry.spans.SpanContext
 import com.github.pploszczyca.expensetrackerv2.usecases.expense.GetExpense
 import com.github.pploszczyca.expensetrackerv2.usecases.repositories.ExpenseRepository
 import io.kotest.core.spec.IsolationMode
@@ -17,7 +16,6 @@ class GetExpenseTest : CustomBehaviorSpec({
     getExpenseTest()
 })
 
-context(_: SpanContext)
 private fun BehaviorSpec.getExpenseTest() {
     coroutineTestScope = true
 

@@ -1,7 +1,6 @@
 package com.github.pploszczyca.expensetrackerv2.use_cases.expense
 
 import com.github.pploszczyca.expensetrackerv2.common_test.CustomBehaviorSpec
-import com.github.pploszczyca.expensetrackerv2.telemetry.spans.SpanContext
 import com.github.pploszczyca.expensetrackerv2.usecases.expense.GetExpensesPlaces
 import com.github.pploszczyca.expensetrackerv2.usecases.repositories.ExpenseRepository
 import io.kotest.core.spec.style.BehaviorSpec
@@ -14,7 +13,6 @@ class GetExpensesPlacesTest : CustomBehaviorSpec({
     getExpensesPlacesTest()
 })
 
-context(_: SpanContext)
 private fun BehaviorSpec.getExpensesPlacesTest() {
     coroutineTestScope = true
 

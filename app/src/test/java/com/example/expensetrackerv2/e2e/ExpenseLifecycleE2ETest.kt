@@ -1,6 +1,6 @@
 package com.example.expensetrackerv2.e2e
 
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import com.example.expensetrackerv2.MainActivity
 import com.example.expensetrackerv2.e2e.robots.expenseForm
 import com.example.expensetrackerv2.e2e.robots.mainScreen

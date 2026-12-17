@@ -55,6 +55,7 @@ import java.math.RoundingMode
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlin.math.roundToInt
 
 @Composable
 fun ExpensesStatistics(
@@ -299,7 +300,7 @@ private data class CategoryStatItem(
 
 @Composable
 private fun CategoryBreakdownRow(item: CategoryStatItem) {
-    val percentage = (item.fraction * 100).toInt()
+    val percentage = (item.fraction * 100).roundToInt()
     val expenseColor = ExpenseTrackerTheme.colors.expense
     Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
         Row(
@@ -328,6 +329,7 @@ private fun CategoryBreakdownRow(item: CategoryStatItem) {
                 .clip(RoundedCornerShape(3.dp)),
             color = expenseColor,
             trackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            drawStopIndicator = {},
         )
     }
 }

@@ -320,18 +320,22 @@ internal fun ExpenseForm(
                 Column(
                     modifier = Modifier.padding(vertical = 8.dp)
                 ) {
-                    Row(
+                    FlowRow(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 12.dp, vertical = 4.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        itemVerticalAlignment = Alignment.CenterVertically,
                     ) {
                         TextButton(
                             onClick = { isDetailsExpanded = !isDetailsExpanded },
                             modifier = Modifier.testTag(TestTags.FORM_DETAILS_TOGGLE),
                         ) {
-                            Text(text = stringResource(id = R.string.expense_form_more_details))
+                            Text(
+                                text = stringResource(id = R.string.expense_form_more_details),
+                                maxLines = 1,
+                            )
                             Spacer(modifier = Modifier.width(4.dp))
                             Icon(
                                 imageVector = if (isDetailsExpanded) {
@@ -347,13 +351,23 @@ internal fun ExpenseForm(
                                 selected = viewState.date == todayDate,
                                 onClick = { onDateChanged(todayDate) },
                                 modifier = Modifier.testTag(TestTags.FORM_DATE_TODAY),
-                                label = { Text(stringResource(id = R.string.date_today)) }
+                                label = {
+                                    Text(
+                                        text = stringResource(id = R.string.date_today),
+                                        maxLines = 1,
+                                    )
+                                },
                             )
                             FilterChip(
                                 selected = viewState.date == yesterdayDate,
                                 onClick = { onDateChanged(yesterdayDate) },
                                 modifier = Modifier.testTag(TestTags.FORM_DATE_YESTERDAY),
-                                label = { Text(stringResource(id = R.string.date_yesterday)) }
+                                label = {
+                                    Text(
+                                        text = stringResource(id = R.string.date_yesterday),
+                                        maxLines = 1,
+                                    )
+                                },
                             )
                         }
                     }

@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Title
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
@@ -25,6 +23,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
 import com.github.pploszczyca.expensetrackerv2.common_ui.expense_form_text_field.ExpenseFormTextField
+import com.github.pploszczyca.expensetrackerv2.common_ui.icons.AppIcons
 import com.github.pploszczyca.expensetrackerv2.common_ui.testing.TestTags
 
 internal const val DEFAULT_MAX_SUGGESTIONS = 6
@@ -112,7 +111,7 @@ fun AutoCompleteOutlinedTextFieldPreview() {
     AutoCompleteOutlinedTextField(
         value = "My Title",
         onValueChange = {},
-        icon = Icons.Default.Title,
+        icon = AppIcons.Title,
         label = "Title",
         suggestionsInput = listOf("Test")
     )

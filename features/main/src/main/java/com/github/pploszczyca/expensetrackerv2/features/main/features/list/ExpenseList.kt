@@ -17,8 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -33,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.github.pploszczyca.expensetrackerv2.common_ui.icons.AppIcons
 import com.github.pploszczyca.expensetrackerv2.common_ui.testing.TestTags
 import com.github.pploszczyca.expensetrackerv2.common_ui.theme.ExpenseTrackerTheme
 import com.github.pploszczyca.expensetrackerv2.common_ui.theme.ExpenseTrackerV2Theme
@@ -59,7 +58,7 @@ fun ExpensesList(
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ReceiptLong,
+                    imageVector = AppIcons.ReceiptLong,
                     contentDescription = null,
                     modifier = Modifier.size(64.dp),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),

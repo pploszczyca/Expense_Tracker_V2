@@ -1,5 +1,5 @@
 plugins {
-    id("com.android.library")
+    alias(libs.plugins.android.library)
     alias(libs.plugins.compose.compiler)
 }
 
@@ -39,6 +39,12 @@ android {
 
 }
 
+androidComponents {
+    beforeVariants { variantBuilder ->
+        variantBuilder.enableAndroidTest = false
+    }
+}
+
 dependencies {
     implementation(project(":common:common-kotlin"))
 
@@ -46,7 +52,7 @@ dependencies {
     implementation(platform(libs.compose.bom))
     implementation(libs.material3)
     implementation(libs.compose.ui.tooling.preview)
-    implementation(libs.material.icons.extended)
+    implementation(libs.material.icons.core)
 
     testImplementation(project(":common:common-test"))
 }

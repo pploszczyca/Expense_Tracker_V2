@@ -1,6 +1,7 @@
 plugins {
-    id("kotlin")
+    alias(libs.plugins.kotlin.jvm)
 }
+
 dependencies {
     implementation(project(":domain"))
 }

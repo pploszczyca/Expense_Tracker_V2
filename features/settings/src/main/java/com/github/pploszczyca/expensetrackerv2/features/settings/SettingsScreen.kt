@@ -21,7 +21,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -49,6 +48,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.github.pploszczyca.expensetrackerv2.common_ui.bar.TopAppBarWithBack
+import com.github.pploszczyca.expensetrackerv2.common_ui.icons.AppIcons
 import com.github.pploszczyca.expensetrackerv2.common_ui.testing.TestTags
 import com.github.pploszczyca.expensetrackerv2.common_ui.theme.AppColorPalette
 import com.github.pploszczyca.expensetrackerv2.common_ui.theme.AppThemeMode
@@ -129,7 +129,7 @@ internal fun SettingsContent(
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Category,
+                                imageVector = AppIcons.Category,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.size(20.dp),

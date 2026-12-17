@@ -18,8 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -40,6 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.github.pploszczyca.expensetrackerv2.common_ui.bar.TopAppBarWithBack
 import com.github.pploszczyca.expensetrackerv2.common_ui.calendar_field.CalendarDialogField
+import com.github.pploszczyca.expensetrackerv2.common_ui.icons.AppIcons
 import com.github.pploszczyca.expensetrackerv2.common_ui.testing.TestTags
 import com.github.pploszczyca.expensetrackerv2.common_ui.theme.ExpenseTrackerTheme
 import com.github.pploszczyca.expensetrackerv2.domain.Expense
@@ -163,7 +162,7 @@ fun ExpensesStatistics(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(
-                            imageVector = Icons.Default.CalendarToday,
+                            imageVector = AppIcons.CalendarToday,
                             contentDescription = null,
                             modifier = Modifier.size(14.dp),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,

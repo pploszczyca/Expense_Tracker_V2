@@ -1,3 +1,18 @@
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+    resolutionStrategy {
+        eachPlugin {
+            if (requested.id.id == "com.android.application" || requested.id.id == "com.android.library") {
+                useModule("com.android.tools.build:gradle:9.5.3")
+            }
+        }
+    }
+}
+
 listOf(
     ":app",
     ":domain",
@@ -12,7 +27,6 @@ listOf(
     ":features:expense-form",
     ":features:settings",
     ":navigation:navigation-contract",
-    ":navigation",
 ).forEach {
     include(it)
 }

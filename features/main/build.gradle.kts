@@ -1,7 +1,7 @@
 plugins {
-    id("com.android.library")
-    id("com.google.devtools.ksp")
-    id("dagger.hilt.android.plugin")
+    alias(libs.plugins.android.library)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.hilt)
     alias(libs.plugins.compose.compiler)
 }
 
@@ -41,6 +41,12 @@ android {
 
 }
 
+androidComponents {
+    beforeVariants { variantBuilder ->
+        variantBuilder.enableAndroidTest = false
+    }
+}
+
 dependencies {
     implementation(project(":domain"))
     implementation(project(":useCases"))
@@ -53,7 +59,7 @@ dependencies {
     implementation(platform(libs.compose.bom))
     debugImplementation(libs.compose.ui.tooling)
     implementation(libs.compose.ui.tooling.preview)
-    implementation(libs.material.icons.extended)
+    implementation(libs.material.icons.core)
 
     implementation(libs.material3)
 

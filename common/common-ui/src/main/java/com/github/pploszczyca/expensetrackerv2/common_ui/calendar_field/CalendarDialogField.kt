@@ -1,8 +1,6 @@
 package com.github.pploszczyca.expensetrackerv2.common_ui.calendar_field
 
 import androidx.compose.foundation.clickable
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Today
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -23,6 +21,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.github.pploszczyca.expensetrackerv2.common.common_ui.R
 import com.github.pploszczyca.expensetrackerv2.common_kotlin.extensions.toLocalDate
 import com.github.pploszczyca.expensetrackerv2.common_ui.expense_form_text_field.ExpenseFormTextField
+import com.github.pploszczyca.expensetrackerv2.common_ui.icons.AppIcons
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
@@ -45,7 +44,7 @@ fun CalendarDialogField(
     date: String,
     modifier: Modifier = Modifier,
     label: String = "",
-    icon: ImageVector = Icons.Default.Today,
+    icon: ImageVector = AppIcons.Today,
     onDatePickerPick: (dateFromDialog: LocalDate) -> Unit = {},
 ) {
     var showModal by remember { mutableStateOf(false) }

@@ -23,13 +23,10 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Message
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Place
-import androidx.compose.material.icons.filled.Title
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -65,6 +62,7 @@ import androidx.compose.ui.unit.dp
 import com.github.pploszczyca.expensetrackerv2.common_ui.auto_complite_text_field.AutoCompleteOutlinedTextField
 import com.github.pploszczyca.expensetrackerv2.common_ui.calendar_field.CalendarDialogField
 import com.github.pploszczyca.expensetrackerv2.common_ui.expense_form_text_field.ExpenseFormTextField
+import com.github.pploszczyca.expensetrackerv2.common_ui.icons.AppIcons
 import com.github.pploszczyca.expensetrackerv2.common_ui.testing.TestTags
 import com.github.pploszczyca.expensetrackerv2.common_ui.theme.ExpenseTrackerTheme
 import com.github.pploszczyca.expensetrackerv2.common_ui.theme.ExpenseTrackerV2Theme
@@ -229,7 +227,7 @@ internal fun ExpenseForm(
                         focusRequester = priceFocusRequester,
                         modifier = Modifier.testTag(TestTags.FORM_PRICE_INPUT),
                         onValueChange = onPriceChanged,
-                        icon = Icons.Default.Payments,
+                        icon = AppIcons.Payments,
                         label = stringResource(id = R.string.expense_form_price),
                         isError = isPriceInvalid,
                         supportingText = if (isPriceInvalid) stringResource(id = R.string.expense_form_price_error) else null,
@@ -249,7 +247,7 @@ internal fun ExpenseForm(
                     AutoCompleteOutlinedTextField(
                         value = viewState.title,
                         onValueChange = onTitleChanged,
-                        icon = Icons.Default.Title,
+                        icon = AppIcons.Title,
                         label = stringResource(
                             id = if (viewState.chosenCategoryId != null) {
                                 R.string.expense_form_title_optional
@@ -392,7 +390,7 @@ internal fun ExpenseForm(
                                 value = viewState.description.orEmpty(),
                                 modifier = Modifier.testTag(TestTags.FORM_DESCRIPTION_INPUT),
                                 onValueChange = onDescriptionChanged,
-                                icon = Icons.AutoMirrored.Default.Message,
+                                icon = AppIcons.Message,
                                 label = stringResource(id = R.string.expense_form_description),
                                 singleLine = false,
                                 minLines = 2,

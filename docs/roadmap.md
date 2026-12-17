@@ -3,7 +3,7 @@
 ## Baseline Status
 
 - **Architecture:** Multi-module Android Kotlin 2.4.21 + Gradle 9.9.4 + AGP 9.5.3 (built-in Kotlin) + Android SDK 37.2 + Jetpack Compose BOM `2026.12.00` (Material 3 `1.5.0`) + Room + Hilt `2.61` + Kotest `6.2.7` / MockK / Turbine / Robolectric (`androidx.compose.ui.test.junit4.v2`).
-- **Verification baseline:** `./gradlew clean test --no-parallel --no-configuration-cache --offline` passes across all 27 JUnit XML suites (**189 tests passed**, 0 failed, 0 errors, 0 skipped; note AGP 9 runs Debug unit tests once per module instead of duplicating Debug+Release); `./gradlew assembleDebug --no-parallel --no-configuration-cache --offline` builds `app/build/outputs/apk/debug/app-debug.apk`.
+- **Verification baseline:** `./gradlew clean test --no-parallel --no-configuration-cache --no-build-cache --offline` passes across all 31 JUnit XML suites (**249 tests passed**, 0 failed, 0 errors, 0 skipped; note AGP 9 runs Debug unit tests once per module instead of duplicating Debug+Release); `./gradlew assembleDebug --no-parallel --no-configuration-cache --offline` builds `app/build/outputs/apk/debug/app-debug.apk`.
 
 ---
 
@@ -118,13 +118,34 @@
 
 ---
 
+## Stage 6: Smart UX Accelerators & Shared `ExpenseDraft` Foundation (Completed)
+
+- [x] **6.1 Shared `ExpenseDraft` contract, navigation prefill & smart history SQL queries** (~1.5h)
+  - Added `:domain` models (`ExpenseDraft`, `ExpenseAutoFillSuggestion`, `ExpensePreset`), `ExpenseDraftStore` + `NavigationRouter.goToExpenseForm(draft)` (`InMemoryExpenseDraftStore`), SQLite 3.19–safe `ExpenseDao` queries (`getLatestMatchByTitle`, `getLatestMatchByPlace`, `getTopExpensePresets`), unified `ExpenseMapper` projections, `ExpenseRepository` methods, and `GetAutoFillSuggestion` / `GetQuickExpensePresets` use cases + Hilt bindings.
+  - Verify: `ExpenseDraftTest` (5/5), `InMemoryExpenseDraftStoreTest` (3/3), `GetAutoFillSuggestionTest` (6/6), `GetQuickExpensePresetsTest` (4/4), `ExpenseDatabaseRepositoryTest` (11/11), and `ExpenseDaoSqliteIntegrationTest` (7/7).
+- [x] **6.2 `ExpenseFormViewModel` draft prefill, Smart Auto-fill, Quick Presets & *Save & Add Another*** (~1.5h)
+  - Consumed `ExpenseDraft` in Add mode only (isolated from Edit mode); added `@Volatile`-guarded non-intrusive Smart Auto-fill on title/place without overriding manual edits; added `onPresetSelected` & `onSaveAndAddAnotherClicked` (with `AtomicBoolean` guard released prior to state reset, `ShowAddedConfirmation`, resilient post-insert metadata refresh, and date reset back to Today).
+  - Verify: `ExpenseFormViewModelImplTest` (75/75 passed).
+- [x] **6.3 `ExpenseForm` Quick Presets strip, *Save & next* action & `TestTags`** (~1h)
+  - Added `TestTags` (`FORM_PRESETS_ROW`, `formPresetChip`, `FORM_SAVE_AND_ADD_ANOTHER_BUTTON`), `LazyRow` Quick Presets strip in Add mode, dual-action bottom bar (`Save & next` with `TextOverflow.Ellipsis` + `Add`), auto-expanded details on draft/preset/auto-fill details, and `rememberSaveable`-guarded reset/focus handling.
+  - Verify: `:common:common-ui`, `:features:expense-form`, `:app` compile cleanly with zero regressions.
+- [x] **6.4 `ExpenseFormRobot` & Stage 6 E2E journeys** (~1h)
+  - Extended `ExpenseFormRobot` & `MainScreenRobot`, hardened `ComposeRobot` (`waitUntilRealTime`) & `CategorySettingsRobot` (`waitForCategoryDialogSaved`) against `StandardTestDispatcher`/Room IO timing races, and added E2E journeys in `ExpenseLifecycleE2ETest` for Smart Auto-fill + manual override persistence, 1-tap Quick Preset, and sequential *Save & Add Another* resetting date to Today.
+  - Verify: `ExpenseLifecycleE2ETest` (10/10) + `CategoriesAndStatisticsE2ETest` (4/4).
+
+### Stage 6 Verification
+- **Full uncached test suite (`./gradlew clean test --no-parallel --no-configuration-cache --no-build-cache --offline`, verified across 2 consecutive clean runs):** 31 JUnit XML suites, **249 tests passed**, 0 failed, 0 errors, 0 skipped:
+  - Unit tests: `app` non-E2E (`InMemoryExpenseDraftStoreTest` 3 + `SharedPreferencesThemeRepositoryTest` 3 = 6), `common-kotlin` (47), `common-ui` (8), `database` (`AppDatabaseMigrationsTest` 2 + `ExpenseDatabaseRepositoryTest` 11 = 13), `domain` (`ExpenseDraftTest` 5 + `ExpenseSummaryTest` 9 = 14), `features:category-settings` (11), `features:expense-form` (75), `features:expense-statistics` (10), `features:main` (20), `features:settings` (6), `useCases` (18) = **228**
+  - Real SQLite integration tests (`database` Robolectric): `ExpenseDaoSqliteIntegrationTest` = **7**
+  - E2E Compose + Hilt + Room tests (`app` Robolectric): `ExpenseLifecycleE2ETest` (10) + `CategoriesAndStatisticsE2ETest` (4) = **14**
+- **Build (`./gradlew assembleDebug --no-parallel --no-configuration-cache --offline`):** `app/build/outputs/apk/debug/app-debug.apk` built cleanly (`22M`; ZIP integrity verified, `AndroidManifest.xml` + 31,741 DEX `class_defs` with Stage 6 symbols and 0 test/Robolectric/JUnit/Robot classes).
+- **Independent Verifiers:** `arch-reviewer` (`PASS`), `readability-reviewer` (`PASS`), `qa-unit-tester` (`PASS`), `qa-live-tester` (`PASS`).
+
+---
+
 ## Planned Delivery Order (Start Each Stage Only After Explicit Approval)
 
 ### Track 1: Fast Expense Capture (Priority #1)
-
-#### Stage 6: Smart UX Accelerators & Shared `ExpenseDraft` Foundation
-- Smart Auto-fill of category/place from history (title/place -> category suggestion), 1-tap Quick Presets, and *Save & Add Another* action.
-- Shared `ExpenseDraft` prefill contract for `ExpenseForm` (foundation reused across Stages 7, 8, 9, and 11).
 
 #### Stage 7: Natural Language Text Entry (MVP — Samsung Reminder Style)
 - Free-form Polish/English quick-entry input (e.g., `"dzisiaj zapłaciłem 10 zł w Biedronce"`, `"kupiłem PlayStation za 1000 zł"`).

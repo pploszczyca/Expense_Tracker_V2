@@ -3,6 +3,8 @@ package com.github.pploszczyca.expensetrackerv2.database.repositories
 import com.github.pploszczyca.expensetrackerv2.database.database.ExpenseDao
 import com.github.pploszczyca.expensetrackerv2.database.repositories.mappers.ExpenseMapper
 import com.github.pploszczyca.expensetrackerv2.domain.Expense
+import com.github.pploszczyca.expensetrackerv2.domain.ExpenseAutoFillSuggestion
+import com.github.pploszczyca.expensetrackerv2.domain.ExpensePreset
 import com.github.pploszczyca.expensetrackerv2.domain.Id
 import com.github.pploszczyca.expensetrackerv2.usecases.repositories.ExpenseRepository
 import kotlinx.coroutines.flow.Flow
@@ -37,4 +39,13 @@ internal class ExpenseDatabaseRepository(
     override suspend fun getDistinctTitles(): List<String> = dao.getDistinctTitles()
 
     override suspend fun getDistinctPlaces(): List<String> = dao.getDistinctPlaces()
+
+    override suspend fun findLatestAutoFillByTitle(title: String): ExpenseAutoFillSuggestion? =
+        dao.getLatestMatchByTitle(title)?.let(expenseMapper::toDomainModel)
+
+    override suspend fun findLatestAutoFillByPlace(place: String): ExpenseAutoFillSuggestion? =
+        dao.getLatestMatchByPlace(place)?.let(expenseMapper::toDomainModel)
+
+    override suspend fun getTopPresets(limit: Int): List<ExpensePreset> =
+        dao.getTopExpensePresets(limit).map(expenseMapper::toDomainModel)
 }

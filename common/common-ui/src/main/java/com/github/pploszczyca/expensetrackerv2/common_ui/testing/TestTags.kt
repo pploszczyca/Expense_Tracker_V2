@@ -29,9 +29,12 @@ object TestTags {
     const val FORM_DATE_TODAY = "form_date_today"
     const val FORM_DATE_YESTERDAY = "form_date_yesterday"
     const val FORM_SUBMIT_BUTTON = "form_submit_button"
+    const val FORM_SAVE_AND_ADD_ANOTHER_BUTTON = "form_save_and_add_another_button"
     const val FORM_DELETE_BUTTON = "form_delete_button"
+    const val FORM_PRESETS_ROW = "form_presets_row"
 
     fun formCategoryChip(name: String): String = "form_category_chip_$name"
+    fun formPresetChip(title: String): String = "form_preset_chip_$title"
     fun autoCompleteSuggestion(text: String): String = "autocomplete_suggestion_$text"
 
     // Category Settings

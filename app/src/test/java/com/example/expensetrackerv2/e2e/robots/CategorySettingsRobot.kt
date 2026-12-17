@@ -24,7 +24,7 @@ class CategorySettingsRobot(composeRule: ComposeTestRule) : ComposeRobot(compose
         waitForTag(TestTags.CATEGORY_NAME_INPUT)
         composeRule.onNodeWithTag(TestTags.CATEGORY_NAME_INPUT).performTextReplacement(name)
         confirmDialog()
-        waitForText(name)
+        waitForCategoryDialogSaved(name)
     }
 
     fun renameCategory(oldName: String, newName: String) {
@@ -35,7 +35,7 @@ class CategorySettingsRobot(composeRule: ComposeTestRule) : ComposeRobot(compose
         composeRule.onNodeWithText("Save").assertIsDisplayed()
         composeRule.onNodeWithTag(TestTags.CATEGORY_NAME_INPUT).performTextReplacement(newName)
         confirmDialog()
-        waitForText(newName)
+        waitForCategoryDialogSaved(newName)
     }
 
     fun submitBlankCategoryAndAssertError() {
@@ -70,6 +70,7 @@ class CategorySettingsRobot(composeRule: ComposeTestRule) : ComposeRobot(compose
     }
 
     fun assertCategoryVisible(name: String) {
+        waitForTag(TestTags.categoryEditButton(name))
         waitUntilAssertionPasses {
             composeRule.onNodeWithText(name).assertIsDisplayed()
         }
@@ -79,5 +80,10 @@ class CategorySettingsRobot(composeRule: ComposeTestRule) : ComposeRobot(compose
         waitUntilAssertionPasses {
             composeRule.onNodeWithText(name).assertDoesNotExist()
         }
+    }
+
+    private fun waitForCategoryDialogSaved(name: String) {
+        waitForTagToDisappear(TestTags.CATEGORY_NAME_INPUT)
+        waitForTag(TestTags.categoryEditButton(name))
     }
 }

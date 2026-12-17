@@ -2,7 +2,9 @@ package com.example.expensetrackerv2.navigation
 
 import androidx.navigation.NavHostController
 import com.github.pploszczyca.expensetrackerv2.common_kotlin.coroutines.DispatcherProvider
+import com.github.pploszczyca.expensetrackerv2.domain.ExpenseDraft
 import com.github.pploszczyca.expensetrackerv2.domain.Id
+import com.github.pploszczyca.expensetrackerv2.navigation.contract.ExpenseDraftStore
 import com.github.pploszczyca.expensetrackerv2.navigation.contract.NavigationRouter
 import kotlinx.coroutines.withContext
 import timber.log.Timber
@@ -10,6 +12,7 @@ import timber.log.Timber
 internal class NavigationRouterImpl(
     private val navController: NavHostController,
     private val dispatcherProvider: DispatcherProvider,
+    private val expenseDraftStore: ExpenseDraftStore,
 ) : NavigationRouter {
     override suspend fun goBack(): Unit = withContext(dispatcherProvider.main) {
         Timber.i("Navigating back")
@@ -28,6 +31,13 @@ internal class NavigationRouterImpl(
 
     override suspend fun goToExpenseForm() = withContext(dispatcherProvider.main) {
         Timber.i("Navigating to expense form")
+        expenseDraftStore.consume()
+        navController.navigate(Routes.ExpenseForm.route)
+    }
+
+    override suspend fun goToExpenseForm(draft: ExpenseDraft) = withContext(dispatcherProvider.main) {
+        Timber.i("Navigating to expense form with draft")
+        expenseDraftStore.set(draft)
         navController.navigate(Routes.ExpenseForm.route)
     }
 

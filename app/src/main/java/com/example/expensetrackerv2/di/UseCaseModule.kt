@@ -7,9 +7,11 @@ import com.github.pploszczyca.expensetrackerv2.usecases.category.ObserveCategori
 import com.github.pploszczyca.expensetrackerv2.usecases.category.UpdateCategory
 import com.github.pploszczyca.expensetrackerv2.usecases.expense.DeleteExpense
 import com.github.pploszczyca.expensetrackerv2.usecases.expense.GetAllExpenses
+import com.github.pploszczyca.expensetrackerv2.usecases.expense.GetAutoFillSuggestion
 import com.github.pploszczyca.expensetrackerv2.usecases.expense.GetExpense
 import com.github.pploszczyca.expensetrackerv2.usecases.expense.GetExpensesPlaces
 import com.github.pploszczyca.expensetrackerv2.usecases.expense.GetExpensesTitles
+import com.github.pploszczyca.expensetrackerv2.usecases.expense.GetQuickExpensePresets
 import com.github.pploszczyca.expensetrackerv2.usecases.expense.InsertExpense
 import com.github.pploszczyca.expensetrackerv2.usecases.expense.UpdateExpense
 import com.github.pploszczyca.expensetrackerv2.usecases.expense.expenseSummary.GetExpenseSummary
@@ -75,4 +77,12 @@ object UseCaseModule {
     @Provides
     fun provideGetExpenseSummary(repository: ExpenseRepository): GetExpenseSummary =
         GetExpenseSummary(repository = repository)
+
+    @Provides
+    fun provideGetAutoFillSuggestion(repository: ExpenseRepository): GetAutoFillSuggestion =
+        GetAutoFillSuggestion(repository = repository)
+
+    @Provides
+    fun provideGetQuickExpensePresets(repository: ExpenseRepository): GetQuickExpensePresets =
+        GetQuickExpensePresets(repository = repository)
 }

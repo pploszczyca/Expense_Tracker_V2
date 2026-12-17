@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -28,6 +30,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Title
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
@@ -35,11 +38,14 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -53,6 +59,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.github.pploszczyca.expensetrackerv2.common_ui.auto_complite_text_field.AutoCompleteOutlinedTextField
@@ -63,6 +70,7 @@ import com.github.pploszczyca.expensetrackerv2.common_ui.theme.ExpenseTrackerThe
 import com.github.pploszczyca.expensetrackerv2.common_ui.theme.ExpenseTrackerV2Theme
 import com.github.pploszczyca.expensetrackerv2.domain.Expense
 import com.github.pploszczyca.expensetrackerv2.domain.ExpenseDate
+import com.github.pploszczyca.expensetrackerv2.domain.ExpensePreset
 import com.github.pploszczyca.expensetrackerv2.domain.Id
 import com.github.pploszczyca.expensetrackerv2.domain.Price
 import com.github.pploszczyca.expensetrackerv2.expense_form.view_model.ExpenseFormViewModel
@@ -82,20 +90,45 @@ internal fun ExpenseForm(
     onDescriptionChanged: (description: String) -> Unit = {},
     onSubmitButtonClicked: () -> Unit = {},
     onToggleType: () -> Unit = {},
+    onPresetSelected: (ExpensePreset) -> Unit = {},
+    onSaveAndAddAnotherClicked: () -> Unit = {},
 ) {
     var hasAttemptedSubmit by rememberSaveable { mutableStateOf(false) }
     val isTitleInvalid = hasAttemptedSubmit && viewState.title.isBlank() && viewState.chosenCategoryId == null
     val isPriceInvalid = hasAttemptedSubmit && viewState.price.amount <= BigDecimal.ZERO
 
+    val priceFocusRequester = remember { FocusRequester() }
     val titleFocusRequester = remember { FocusRequester() }
     val descriptionFocusRequester = remember { FocusRequester() }
     val submitAction = {
         hasAttemptedSubmit = true
         onSubmitButtonClicked()
     }
+    val saveAndAddAnotherAction = {
+        hasAttemptedSubmit = true
+        onSaveAndAddAnotherClicked()
+    }
 
     val todayDate = ExpenseDate.now()
     val yesterdayDate = ExpenseDate.of(LocalDate.now().minusDays(1))
+    val hasDetailsContent = viewState.placeName != null ||
+        viewState.description != null ||
+        (viewState.date != todayDate && viewState.date != yesterdayDate)
+    var isDetailsExpanded by rememberSaveable { mutableStateOf(hasDetailsContent) }
+    LaunchedEffect(hasDetailsContent) {
+        if (hasDetailsContent) {
+            isDetailsExpanded = true
+        }
+    }
+    var handledResetCount by rememberSaveable { mutableIntStateOf(viewState.formResetCount) }
+    LaunchedEffect(viewState.formResetCount) {
+        if (viewState.formResetCount > handledResetCount) {
+            handledResetCount = viewState.formResetCount
+            hasAttemptedSubmit = false
+            isDetailsExpanded = false
+            priceFocusRequester.requestFocus()
+        }
+    }
     val semanticColors = ExpenseTrackerTheme.colors
     val amountColor = if (viewState.type == Expense.Type.Outgo) semanticColors.expense else semanticColors.income
 
@@ -111,6 +144,34 @@ internal fun ExpenseForm(
                 .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            if (!viewState.shouldShowDeleteButton && viewState.quickPresets.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = stringResource(id = R.string.expense_form_quick_presets),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 4.dp),
+                    )
+                    LazyRow(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag(TestTags.FORM_PRESETS_ROW),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        items(
+                            items = viewState.quickPresets,
+                            key = { "${it.title}_${it.type}" },
+                        ) { preset ->
+                            AssistChip(
+                                modifier = Modifier.testTag(TestTags.formPresetChip(preset.title)),
+                                onClick = { onPresetSelected(preset) },
+                                label = { Text("${preset.title} · ${preset.price}") },
+                            )
+                        }
+                    }
+                }
+            }
+
             // 1. Quick Entry Card: Amount + Type Toggle Pill + Title + Category Chips
             Surface(
                 shape = RoundedCornerShape(20.dp),
@@ -165,6 +226,7 @@ internal fun ExpenseForm(
                         value = viewState.priceInput,
                         placeholder = "0.00",
                         focusOnLoad = viewState.shouldOpenKeyboard,
+                        focusRequester = priceFocusRequester,
                         modifier = Modifier.testTag(TestTags.FORM_PRICE_INPUT),
                         onValueChange = onPriceChanged,
                         icon = Icons.Default.Payments,
@@ -251,11 +313,6 @@ internal fun ExpenseForm(
             }
 
             // 2. Quick Date Chips + Collapsible Details
-            val hasInitialDetails = viewState.placeName != null ||
-                viewState.description != null ||
-                (viewState.date != todayDate && viewState.date != yesterdayDate)
-            var isDetailsExpanded by rememberSaveable { mutableStateOf(hasInitialDetails) }
-
             Surface(
                 shape = RoundedCornerShape(20.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -358,36 +415,77 @@ internal fun ExpenseForm(
 
         HorizontalDivider()
         Surface(tonalElevation = 3.dp) {
-            Button(
-                onClick = submitAction,
-                enabled = !viewState.isSaving,
-                shape = RoundedCornerShape(16.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp)
-                    .height(54.dp)
-                    .testTag(TestTags.FORM_SUBMIT_BUTTON)
-            ) {
-                if (viewState.isSaving) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(20.dp),
-                        strokeWidth = 2.dp,
-                    )
-                } else {
-                    Icon(
-                        imageVector = Icons.Default.Check,
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(id = viewState.submitButtonText),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                    )
+            if (!viewState.shouldShowDeleteButton) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    OutlinedButton(
+                        onClick = saveAndAddAnotherAction,
+                        enabled = !viewState.isSaving,
+                        shape = RoundedCornerShape(16.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(54.dp)
+                            .testTag(TestTags.FORM_SAVE_AND_ADD_ANOTHER_BUTTON),
+                    ) {
+                        Text(
+                            text = stringResource(id = R.string.save_and_add_another),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    Button(
+                        onClick = submitAction,
+                        enabled = !viewState.isSaving,
+                        shape = RoundedCornerShape(16.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(54.dp)
+                            .testTag(TestTags.FORM_SUBMIT_BUTTON),
+                    ) {
+                        SubmitButtonContent(viewState = viewState)
+                    }
+                }
+            } else {
+                Button(
+                    onClick = submitAction,
+                    enabled = !viewState.isSaving,
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 12.dp)
+                        .height(54.dp)
+                        .testTag(TestTags.FORM_SUBMIT_BUTTON),
+                ) {
+                    SubmitButtonContent(viewState = viewState)
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun SubmitButtonContent(viewState: ExpenseFormViewModel.ViewState) {
+    if (viewState.isSaving) {
+        CircularProgressIndicator(
+            modifier = Modifier.size(20.dp),
+            strokeWidth = 2.dp,
+        )
+    } else {
+        Icon(
+            imageVector = Icons.Default.Check,
+            contentDescription = null,
+            modifier = Modifier.size(20.dp)
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            text = stringResource(id = viewState.submitButtonText),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+        )
     }
 }
 

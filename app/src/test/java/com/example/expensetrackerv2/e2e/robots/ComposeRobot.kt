@@ -19,12 +19,29 @@ abstract class ComposeRobot(protected val composeRule: ComposeTestRule) {
         const val DEFAULT_TIMEOUT_MS = 5_000L
     }
 
+    /**
+     * Waits until [condition] returns true, sleeping briefly between unsatisfied polls so real
+     * background Room IO and coroutine threads make progress alongside virtual Compose frame time.
+     */
+    protected fun waitUntilRealTime(
+        timeoutMillis: Long = DEFAULT_TIMEOUT_MS,
+        condition: () -> Boolean,
+    ) {
+        composeRule.waitUntil(timeoutMillis) {
+            condition().also { satisfied ->
+                if (!satisfied) {
+                    Thread.sleep(5)
+                }
+            }
+        }
+    }
+
     protected fun waitForTag(
         tag: String,
         timeoutMillis: Long = DEFAULT_TIMEOUT_MS,
         useUnmergedTree: Boolean = false,
     ) {
-        composeRule.waitUntil(timeoutMillis) {
+        waitUntilRealTime(timeoutMillis) {
             composeRule.onAllNodesWithTag(tag, useUnmergedTree = useUnmergedTree)
                 .fetchSemanticsNodes()
                 .isNotEmpty()
@@ -36,7 +53,7 @@ abstract class ComposeRobot(protected val composeRule: ComposeTestRule) {
         timeoutMillis: Long = DEFAULT_TIMEOUT_MS,
         useUnmergedTree: Boolean = false,
     ) {
-        composeRule.waitUntil(timeoutMillis) {
+        waitUntilRealTime(timeoutMillis) {
             composeRule.onAllNodesWithTag(tag, useUnmergedTree = useUnmergedTree)
                 .fetchSemanticsNodes()
                 .isEmpty()
@@ -48,7 +65,7 @@ abstract class ComposeRobot(protected val composeRule: ComposeTestRule) {
         substring: Boolean = false,
         timeoutMillis: Long = DEFAULT_TIMEOUT_MS,
     ) {
-        composeRule.waitUntil(timeoutMillis) {
+        waitUntilRealTime(timeoutMillis) {
             composeRule.onAllNodesWithText(text, substring = substring)
                 .fetchSemanticsNodes()
                 .isNotEmpty()
@@ -60,7 +77,7 @@ abstract class ComposeRobot(protected val composeRule: ComposeTestRule) {
         substring: Boolean = false,
         timeoutMillis: Long = DEFAULT_TIMEOUT_MS,
     ) {
-        composeRule.waitUntil(timeoutMillis) {
+        waitUntilRealTime(timeoutMillis) {
             composeRule.onAllNodesWithText(text, substring = substring)
                 .fetchSemanticsNodes()
                 .isEmpty()
@@ -72,7 +89,7 @@ abstract class ComposeRobot(protected val composeRule: ComposeTestRule) {
         timeoutMillis: Long = DEFAULT_TIMEOUT_MS,
         predicate: (Int) -> Boolean,
     ) {
-        composeRule.waitUntil(timeoutMillis) {
+        waitUntilRealTime(timeoutMillis) {
             predicate(
                 composeRule.onAllNodesWithTag(tag)
                     .fetchSemanticsNodes()
@@ -90,7 +107,7 @@ abstract class ComposeRobot(protected val composeRule: ComposeTestRule) {
         assertion: () -> Unit,
     ) {
         try {
-            composeRule.waitUntil(timeoutMillis) {
+            waitUntilRealTime(timeoutMillis) {
                 runCatching(assertion).isSuccess
             }
         } catch (_: ComposeTimeoutException) {

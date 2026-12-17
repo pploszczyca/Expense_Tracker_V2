@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.filterToOne
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -121,6 +122,14 @@ class MainScreenRobot(composeRule: ComposeTestRule) : ComposeRobot(composeRule) 
         waitUntilAssertionPasses {
             composeRule.onNodeWithTag(TestTags.expenseCard(title))
                 .assert(hasText(categoryName, substring = true))
+        }
+    }
+
+    fun assertAnyExpenseHasCategory(title: String, categoryName: String) {
+        waitUntilAssertionPasses {
+            composeRule.onAllNodesWithTag(TestTags.expenseCard(title))
+                .filterToOne(hasText(categoryName, substring = true))
+                .assertExists()
         }
     }
 }

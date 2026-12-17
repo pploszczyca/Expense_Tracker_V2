@@ -1,5 +1,8 @@
 package com.example.expensetrackerv2.e2e.robots
 
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsSelected
@@ -15,6 +18,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.text.AnnotatedString
 import com.github.pploszczyca.expensetrackerv2.common_ui.testing.TestTags
 import org.junit.Assert.assertTrue
 
@@ -26,6 +30,7 @@ class ExpenseFormRobot(composeRule: ComposeTestRule) : ComposeRobot(composeRule)
 
     companion object {
         const val VALIDATION_SNACKBAR_MESSAGE = "Please fill in Title and Price greater than 0"
+        const val ADDED_CONFIRMATION_SNACKBAR_MESSAGE = "Transaction added"
         const val TITLE_REQUIRED_ERROR = "Title is required"
         const val PRICE_REQUIRED_ERROR = "Enter an amount greater than 0.00"
         const val TYPE_OUTGO_LABEL = "Expense (-)"
@@ -42,10 +47,7 @@ class ExpenseFormRobot(composeRule: ComposeTestRule) : ComposeRobot(composeRule)
     }
 
     fun toggleType() {
-        waitForTag(TestTags.FORM_TYPE_TOGGLE)
-        composeRule.onNodeWithTag(TestTags.FORM_TYPE_TOGGLE)
-            .performScrollTo()
-            .performClick()
+        scrollAndClick(TestTags.FORM_TYPE_TOGGLE)
     }
 
     fun selectIncome() {
@@ -99,11 +101,7 @@ class ExpenseFormRobot(composeRule: ComposeTestRule) : ComposeRobot(composeRule)
     }
 
     fun selectCategory(name: String) {
-        val chipTag = TestTags.formCategoryChip(name)
-        waitForTag(chipTag)
-        composeRule.onNodeWithTag(chipTag)
-            .performScrollTo()
-            .performClick()
+        scrollAndClick(TestTags.formCategoryChip(name))
     }
 
     fun selectTitleSuggestion(text: String) {
@@ -112,9 +110,22 @@ class ExpenseFormRobot(composeRule: ComposeTestRule) : ComposeRobot(composeRule)
         composeRule.onNodeWithTag(suggestionTag).performClick()
     }
 
+    fun selectPreset(title: String) {
+        scrollAndClick(TestTags.formPresetChip(title))
+    }
+
+    fun selectYesterday() {
+        scrollAndClick(TestTags.FORM_DATE_YESTERDAY)
+    }
+
     fun submit() {
         waitForTag(TestTags.FORM_SUBMIT_BUTTON)
         composeRule.onNodeWithTag(TestTags.FORM_SUBMIT_BUTTON).performClick()
+    }
+
+    fun saveAndAddAnother() {
+        waitForTag(TestTags.FORM_SAVE_AND_ADD_ANOTHER_BUTTON)
+        composeRule.onNodeWithTag(TestTags.FORM_SAVE_AND_ADD_ANOTHER_BUTTON).performClick()
     }
 
     fun deleteAndConfirm() {
@@ -125,8 +136,7 @@ class ExpenseFormRobot(composeRule: ComposeTestRule) : ComposeRobot(composeRule)
 
     fun dismissValidationSnackbar(message: String = VALIDATION_SNACKBAR_MESSAGE) {
         waitForText(message)
-        composeRule.mainClock.advanceTimeBy(SNACKBAR_DISMISS_ADVANCE_MS)
-        waitForTextToDisappear(message)
+        dismissSnackbar(message)
     }
 
     fun assertStillOnForm() {
@@ -136,6 +146,35 @@ class ExpenseFormRobot(composeRule: ComposeTestRule) : ComposeRobot(composeRule)
     fun assertValidationErrorDisplayed(message: String) {
         waitUntilAssertionPasses {
             composeRule.onNodeWithText(message).assertIsDisplayed()
+        }
+    }
+
+    fun assertAddedConfirmationDisplayed() {
+        waitUntilAssertionPasses {
+            composeRule.onNodeWithText(ADDED_CONFIRMATION_SNACKBAR_MESSAGE).assertIsDisplayed()
+        }
+        // Let the confirmation snackbar dismiss so it does not cover the bottom submit button.
+        dismissSnackbar(ADDED_CONFIRMATION_SNACKBAR_MESSAGE)
+    }
+
+    fun assertPlaceText(expected: String) {
+        expandDetails()
+        assertFieldEditableText(TestTags.FORM_PLACE_INPUT, expected)
+    }
+
+    fun assertPriceText(expected: String) {
+        assertFieldEditableText(TestTags.FORM_PRICE_INPUT, expected)
+    }
+
+    fun assertTitleText(expected: String) {
+        assertFieldEditableText(TestTags.FORM_TITLE_INPUT, expected)
+    }
+
+    fun assertDateTodaySelected() {
+        waitUntilAssertionPasses {
+            composeRule.onNodeWithTag(TestTags.FORM_DATE_TODAY)
+                .performScrollTo()
+                .assertIsSelected()
         }
     }
 
@@ -218,10 +257,36 @@ class ExpenseFormRobot(composeRule: ComposeTestRule) : ComposeRobot(composeRule)
         }
     }
 
+    private fun assertFieldEditableText(tag: String, expected: String) {
+        waitForTag(tag)
+        waitUntilAssertionPasses {
+            composeRule.onNodeWithTag(tag)
+                .performScrollTo()
+                .assert(
+                    SemanticsMatcher.expectValue(
+                        SemanticsProperties.EditableText,
+                        AnnotatedString(expected),
+                    ),
+                )
+        }
+    }
+
     private fun assertFieldFocused(tag: String) {
         waitUntilAssertionPasses {
             composeRule.onNodeWithTag(tag).assertIsFocused()
         }
+    }
+
+    private fun dismissSnackbar(message: String) {
+        composeRule.mainClock.advanceTimeBy(SNACKBAR_DISMISS_ADVANCE_MS)
+        waitForTextToDisappear(message)
+    }
+
+    private fun scrollAndClick(tag: String) {
+        waitForTag(tag)
+        composeRule.onNodeWithTag(tag)
+            .performScrollTo()
+            .performClick()
     }
 
     private fun performFieldImeAction(tag: String) {

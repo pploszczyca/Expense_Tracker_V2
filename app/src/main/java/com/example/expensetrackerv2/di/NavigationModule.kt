@@ -5,6 +5,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.navigation.NavHostController
 import com.example.expensetrackerv2.navigation.NavigationRouterImpl
 import com.github.pploszczyca.expensetrackerv2.common_kotlin.coroutines.DispatcherProvider
+import com.github.pploszczyca.expensetrackerv2.navigation.contract.ExpenseDraftStore
+import com.github.pploszczyca.expensetrackerv2.navigation.contract.InMemoryExpenseDraftStore
 import com.github.pploszczyca.expensetrackerv2.navigation.contract.NavigationRouter
 import dagger.Module
 import dagger.Provides
@@ -22,9 +24,15 @@ object NavigationModule {
         mutableStateOf(null)
 
     @Provides
+    @Singleton
+    fun provideExpenseDraftStore(): ExpenseDraftStore =
+        InMemoryExpenseDraftStore()
+
+    @Provides
     fun provideNavigationRouter(
         navHostController: MutableState<NavHostController?>,
         dispatcherProvider: DispatcherProvider,
+        expenseDraftStore: ExpenseDraftStore,
     ): NavigationRouter =
         navHostController.value
             .let(::requireNotNull)
@@ -32,6 +40,7 @@ object NavigationModule {
                 NavigationRouterImpl(
                     navController = it,
                     dispatcherProvider = dispatcherProvider,
+                    expenseDraftStore = expenseDraftStore,
                 )
             }
 }

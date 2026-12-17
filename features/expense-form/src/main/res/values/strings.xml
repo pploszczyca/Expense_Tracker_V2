@@ -20,7 +20,10 @@
     <string name="expense_form_data_incorrect">Please fill in Title and Price greater than 0</string>
     <string name="expense_form_save_error">Failed to save transaction. Please try again.</string>
     <string name="add">Add</string>
+    <string name="save_and_add_another">Save &amp; next</string>
     <string name="update">Update</string>
+    <string name="expense_form_quick_presets">Quick presets</string>
+    <string name="expense_form_added_confirmation">Transaction added</string>
 
     <string name="delete_expense_title">Delete expense</string>
     <string name="delete_expense_content_description">Delete Expense</string>

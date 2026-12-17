@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import com.github.pploszczyca.expensetrackerv2.domain.Expense
 import com.github.pploszczyca.expensetrackerv2.domain.ExpenseDate
+import com.github.pploszczyca.expensetrackerv2.domain.ExpensePreset
 import com.github.pploszczyca.expensetrackerv2.domain.Id
 import com.github.pploszczyca.expensetrackerv2.domain.Price
 import com.github.pploszczyca.expensetrackerv2.features.expense_form.R
@@ -25,6 +26,8 @@ abstract class ExpenseFormViewModel : ViewModel() {
     abstract fun onPlaceNameChanged(placeName: String)
     abstract fun onDescriptionChanged(description: String)
     abstract fun onSubmitButtonClicked()
+    abstract fun onPresetSelected(preset: ExpensePreset)
+    abstract fun onSaveAndAddAnotherClicked()
     abstract fun onBackClicked()
     abstract fun onDeleteButtonClicked()
     abstract fun onDismissDeleteDialog()
@@ -49,6 +52,8 @@ abstract class ExpenseFormViewModel : ViewModel() {
         val shouldOpenKeyboard: Boolean = false,
         val shouldShowDeleteDialog: Boolean = false,
         val isSaving: Boolean = false,
+        val quickPresets: List<ExpensePreset> = emptyList(),
+        val formResetCount: Int = 0,
     ) {
         data class Category(
             val id: Id = Id.NO_ID,
@@ -60,6 +65,7 @@ abstract class ExpenseFormViewModel : ViewModel() {
     sealed interface RouteAction {
         object ShowSnackBar : RouteAction
         object ShowSaveError : RouteAction
+        object ShowAddedConfirmation : RouteAction
     }
 }
 

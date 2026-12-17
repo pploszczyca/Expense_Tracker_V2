@@ -81,6 +81,8 @@ fun ExpenseFormEntry(
                         onDescriptionChanged = viewModel::onDescriptionChanged,
                         onSubmitButtonClicked = viewModel::onSubmitButtonClicked,
                         onToggleType = viewModel::onToggleType,
+                        onPresetSelected = viewModel::onPresetSelected,
+                        onSaveAndAddAnotherClicked = viewModel::onSaveAndAddAnotherClicked,
                     )
                 }
             }
@@ -95,7 +97,14 @@ private fun HandleRouteActions(
 ) {
     val validationErrorMessage = stringResource(id = R.string.expense_form_data_incorrect)
     val saveErrorMessage = stringResource(id = R.string.expense_form_save_error)
-    LaunchedEffect(routeAction, snackBarHostState, validationErrorMessage, saveErrorMessage) {
+    val addedConfirmationMessage = stringResource(id = R.string.expense_form_added_confirmation)
+    LaunchedEffect(
+        routeAction,
+        snackBarHostState,
+        validationErrorMessage,
+        saveErrorMessage,
+        addedConfirmationMessage,
+    ) {
         routeAction
             .collectLatest {
                 when (it) {
@@ -104,6 +113,9 @@ private fun HandleRouteActions(
 
                     ExpenseFormViewModel.RouteAction.ShowSaveError ->
                         snackBarHostState.showSnackbar(saveErrorMessage)
+
+                    ExpenseFormViewModel.RouteAction.ShowAddedConfirmation ->
+                        snackBarHostState.showSnackbar(addedConfirmationMessage)
                 }
             }
     }

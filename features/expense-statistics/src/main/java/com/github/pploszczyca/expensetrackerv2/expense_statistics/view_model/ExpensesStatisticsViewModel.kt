@@ -1,5 +1,6 @@
 package com.github.pploszczyca.expensetrackerv2.expense_statistics.view_model
 
+import androidx.annotation.VisibleForTesting
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
@@ -24,7 +25,7 @@ enum class DateRangePreset {
 }
 
 @HiltViewModel
-class ExpensesStatisticsViewModel internal constructor(
+class ExpensesStatisticsViewModel @VisibleForTesting constructor(
     getAllExpenses: GetAllExpenses,
     private val navigationRouter: NavigationRouter,
     private val dispatcherProvider: DispatcherProvider,

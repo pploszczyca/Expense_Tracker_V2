@@ -53,9 +53,15 @@ android {
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
+            val recordScreenshots = providers.gradleProperty("recordScreenshots").orElse("false")
+            val snapshotsDirPath = layout.projectDirectory.dir("src/test/snapshots").asFile.absolutePath
+            val screenshotFailureDirPath = layout.buildDirectory.dir("outputs/screenshots").get().asFile.absolutePath
             all {
                 it.useJUnitPlatform()
                 it.maxHeapSize = "2g"
+                it.systemProperty("recordScreenshots", recordScreenshots.get())
+                it.systemProperty("snapshotsDir", snapshotsDirPath)
+                it.systemProperty("screenshotFailureDir", screenshotFailureDirPath)
             }
         }
     }

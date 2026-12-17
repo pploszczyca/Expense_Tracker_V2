@@ -34,6 +34,11 @@ object TestRepositoriesModule {
         currentHandle = null
     }
 
+    @Synchronized
+    fun databaseHandle(): DatabaseHandle = requireNotNull(currentHandle) {
+        "Test DatabaseHandle has not been initialized; ensure TestDatabaseRule is applied."
+    }
+
     private fun handle(appContext: Context): DatabaseHandle =
         currentHandle ?: synchronized(this) {
             currentHandle ?: DatabaseDI.createInMemory(appContext).also { currentHandle = it }

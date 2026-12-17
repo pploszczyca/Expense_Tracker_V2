@@ -118,7 +118,51 @@
 
 ---
 
-## Deferred Stages (Out of Scope — Start Only After Explicit Approval)
+## Planned Delivery Order (Start Each Stage Only After Explicit Approval)
 
-### Stage 6: Smart UX Accelerators
-- Smart Auto-fill of category/place from title history, 1-tap Quick Presets, and Save & Add Another action.
+### Track 1: Fast Expense Capture (Priority #1)
+
+#### Stage 6: Smart UX Accelerators & Shared `ExpenseDraft` Foundation
+- Smart Auto-fill of category/place from history (title/place -> category suggestion), 1-tap Quick Presets, and *Save & Add Another* action.
+- Shared `ExpenseDraft` prefill contract for `ExpenseForm` (foundation reused across Stages 7, 8, 9, and 11).
+
+#### Stage 7: Natural Language Text Entry (MVP — Samsung Reminder Style)
+- Free-form Polish/English quick-entry input (e.g., `"dzisiaj zapłaciłem 10 zł w Biedronce"`, `"kupiłem PlayStation za 1000 zł"`).
+- Deterministic pure-Kotlin `NaturalLanguageExpenseParser` (amount, place, title, relative date like `dzisiaj`/`wczoraj`, transaction type) -> prefilled `ExpenseDraft` + 1-tap confirmation before saving (with Smart Auto-fill category suggestions from Stage 6).
+
+#### Stage 8: Quick Capture — Share Sheet & Clipboard Import (Revolut / Banking Apps)
+- Register Android `ACTION_SEND` (`text/plain`) share target on `MainActivity` plus an in-app "Paste / Quick Capture" action.
+- Pure-Kotlin `SharedPaymentParser` (unit-tested against Revolut/bank text formats) -> reuses `ExpenseDraft` prefill + 1-tap confirmation.
+
+#### Stage 9: Home Screen Widgets (Jetpack Glance)
+- **Quick-Add Widget:** Compact launcher widget to open Add Expense / quick entry in 1 tap.
+- **Monthly Overview & Recent Expenses Widget:** Displays current-month spending summary alongside the 2–3 most recent expenses, refreshed automatically whenever expenses change in Room.
+
+---
+
+### Track 2: Data Safety Before Schema Migrations & Heavy Features
+
+#### Stage 10: JSON Backup (Export & Import)
+- Export full app data (categories + expenses, preserving IDs and relations) to a versioned JSON file (`schemaVersion = 1`) via Android Storage Access Framework (`CreateDocument` — no storage permissions required) from the existing `Settings` screen.
+- Import from JSON (`OpenDocument`) with schema validation, transactional Room persistence, conflict handling (merge/upsert vs. replace-all with confirmation), and clear user feedback.
+
+---
+
+### Track 3: Advanced Capture & Companion Devices
+
+#### Stage 11: Receipt Scanning (On-Device OCR -> Expense Prefill)
+- Capture a receipt photo via camera or pick from gallery (plus optional `ACTION_SEND` for `image/*`) and run private, offline on-device OCR (e.g., ML Kit Text Recognition).
+- Pure-Kotlin `ReceiptParser` (unit-tested with real Polish/English receipt OCR text fixtures) extracting total amount (`SUMA`, `RAZEM`, `DO ZAPŁATY`, `TOTAL`), store/place name from header lines, optional date, and a fallback/generated title -> reuses `ExpenseDraft` prefill + Smart Auto-fill from Stage 6.
+
+#### Stage 12: Receipt Line Items (Sub-products / Itemized Breakdown)
+- Room schema migration (`MIGRATION_2_3`) adding an `expense_item` table (foreign key to `expense` with `CASCADE` delete: name, price, optional quantity) plus domain/repository support.
+- UI in `ExpenseForm` and expense details to view, add, edit, or delete sub-products attached to an expense (with optional total consistency indicator).
+- Extend `ReceiptParser` to extract itemized product lines (name + price) from OCR text and update JSON Backup to `schemaVersion = 2` to export/import line items.
+
+#### Stage 13: Voice Dictation & Optional On-Device AI
+- Microphone action (`SpeechRecognizer` / on-device speech-to-text) feeding into the Stage 7 natural language pipeline.
+- Optional swappable on-device LLM backend (e.g., Gemini Nano via ML Kit GenAI / AICore or LiteRT/MediaPipe) for complex phrasing, always keeping user confirmation before persisting.
+
+#### Stage 14: Wear OS Companion App
+- New `:wear` module (Compose for Wear OS + optional Wear Tile) allowing quick expense entry from the watch (presets, amount pad, or voice input) and viewing recent transactions / monthly summary.
+- Phone-watch synchronization via Wear OS Data Layer API (`DataClient` / `MessageClient`), keeping the phone's Room database as the single source of truth with offline-safe queueing when disconnected.
